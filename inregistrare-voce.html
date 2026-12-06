@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Înregistrare voce</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --accent:#d63b3b; --line:#e4e2dd; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink);
+         display:flex; justify-content:center; padding:40px 16px; }
+  main { width:100%; max-width:520px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; }
+  h1 { font-size:1.3rem; margin:0 0 18px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+  select { width:100%; padding:10px; font-size:1rem; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .row { display:flex; gap:10px; margin-top:16px; }
+  button { flex:1; padding:12px; font-size:1rem; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  #rec { background:var(--accent); color:#fff; border-color:var(--accent); }
+  #rec.on { animation:pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity:.7; } }
+  canvas { width:100%; height:70px; margin-top:16px; background:#faf9f7; border:1px solid var(--line); border-radius:8px; display:block; }
+  #status { margin-top:10px; font-size:.9rem; color:var(--muted); min-height:1.2em; font-variant-numeric:tabular-nums; }
+  ul { list-style:none; padding:0; margin:20px 0 0; }
+  li { border-top:1px solid var(--line); padding:12px 0; }
+  li .meta { display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+  li audio { width:100%; }
+  li a, li .del { font-size:.85rem; color:var(--ink); margin-left:10px; cursor:pointer; background:none; border:none; padding:0; text-decoration:underline; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎙️ Înregistrare voce</h1>
+
+  <label for="mic">Microfon</label>
+  <select id="mic"><option>Se încarcă…</option></select>
+
+  <div class="row">
+    <button id="rec">● Înregistrează</button>
+    <button id="stop" disabled>■ Stop</button>
+  </div>
+
+  <canvas id="viz" width="1000" height="140"></canvas>
+  <div id="status"></div>
+
+  <ul id="list"></ul>
+</main>
+
+<script>
+const micSel = document.getElementById('mic');
+const recBtn = document.getElementById('rec');
+const stopBtn = document.getElementById('stop');
+const statusEl = document.getElementById('status');
+const list = document.getElementById('list');
+const canvas = document.getElementById('viz');
+const ctx2d = canvas.getContext('2d');
+
+let stream, recorder, chunks = [], startTime, timer, audioCtx, analyser, rafId, count = 0;
+
+async function loadMics() {
+  try {
+    // Cerem permisiunea o dată ca să primim numele microfoanelor
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    s.getTracks().forEach(t => t.stop());
+  } catch (e) {
+    statusEl.textContent = 'Acces la microfon refuzat: ' + e.message;
+  }
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const mics = devices.filter(d => d.kind === 'audioinput');
+  const prev = micSel.value;
+  micSel.innerHTML = '';
+  mics.forEach((d, i) => {
+    const o = document.createElement('option');
+    o.value = d.deviceId;
+    o.textContent = d.label || `Microfon ${i + 1}`;
+    micSel.appendChild(o);
+  });
+  if (!mics.length) micSel.innerHTML = '<option>Niciun microfon găsit</option>';
+  if ([...micSel.options].some(o => o.value === prev)) micSel.value = prev;
+}
+
+function pickMime() {
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+  return types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+}
+
+function fmt(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function draw() {
+  const data = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(data);
+  ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+  ctx2d.lineWidth = 3;
+  ctx2d.strokeStyle = '#d63b3b';
+  ctx2d.beginPath();
+  const step = canvas.width / data.length;
+  data.forEach((v, i) => {
+    const y = (v / 255) * canvas.height;
+    i ? ctx2d.lineTo(i * step, y) : ctx2d.moveTo(0, y);
+  });
+  ctx2d.stroke();
+  rafId = requestAnimationFrame(draw);
+}
+
+recBtn.onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { deviceId: micSel.value ? { exact: micSel.value } : undefined }
+    });
+  } catch (e) {
+    statusEl.textContent = 'Nu pot porni microfonul: ' + e.message;
+    return;
+  }
+
+  audioCtx = new AudioContext();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  audioCtx.createMediaStreamSource(stream).connect(analyser);
+  draw();
+
+  const mimeType = pickMime();
+  recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+  chunks = [];
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = addRecording;
+  recorder.start();
+
+  startTime = Date.now();
+  timer = setInterval(() => statusEl.textContent = '⏺ Înregistrez… ' + fmt(Date.now() - startTime), 250);
+  statusEl.textContent = '⏺ Înregistrez… 00:00';
+  recBtn.disabled = true; recBtn.classList.add('on');
+  stopBtn.disabled = false; micSel.disabled = true;
+};
+
+stopBtn.onclick = () => {
+  recorder.stop();
+  stream.getTracks().forEach(t => t.stop());
+  clearInterval(timer);
+  cancelAnimationFrame(rafId);
+  audioCtx.close();
+  ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+  recBtn.disabled = false; recBtn.classList.remove('on');
+  stopBtn.disabled = true; micSel.disabled = false;
+};
+
+function addRecording() {
+  const duration = Date.now() - startTime;
+  const type = recorder.mimeType || 'audio/webm';
+  const blob = new Blob(chunks, { type });
+  const url = URL.createObjectURL(blob);
+  const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+  const name = `inregistrare-${++count}.${ext}`;
+  const micName = micSel.options[micSel.selectedIndex]?.textContent || '';
+
+  const li = document.createElement('li');
+  li.innerHTML = `
+    <div class="meta">
+      <span>#${count} · ${fmt(duration)} · ${micName}</span>
+      <span><a href="${url}" download="${name}">Descarcă</a><button class="del">Șterge</button></span>
+    </div>
+    <audio controls src="${url}"></audio>`;
+  li.querySelector('.del').onclick = () => { URL.revokeObjectURL(url); li.remove(); };
+  list.prepend(li);
+  statusEl.textContent = `Gata — ${fmt(duration)} înregistrate.`;
+}
+
+if (!navigator.mediaDevices?.getUserMedia) {
+  statusEl.textContent = 'Browserul nu suportă înregistrarea audio (deschide pagina prin https sau localhost).';
+  recBtn.disabled = true;
+} else {
+  navigator.mediaDevices.addEventListener('devicechange', loadMics);
+  loadMics();
+}
+</script>
+</body>
+</html>
