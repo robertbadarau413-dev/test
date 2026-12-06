@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mate IX: modelele 4, 6, 7</title>
+<style>
+/* VOICE everyday: un caiet de pregătire pentru evaluare, calm și exact
+   IDEA caietul de matematică cu pătrățele și margine roșie, corectat cu pixul
+   PICTURE foaia de punctaj: fiecare exercițiu e un pătrățel care se colorează; desenele în reper stau pe pătrățele
+   COLOUR hârtie albăstruie, cerneală bleumarin, pix albastru, roșu de corectură, verde de ștampilă, marker somon
+   TYPE Caveat (scris de mână, doar pentru note și ștampile) + Source Sans 3
+   LAYOUT o coloană de foi de 780px; sus titlul și foaia de punctaj; pe telefon aceeași ordine */
+/*FONTS*/
+/*KATEX*/
+:root{color-scheme:light dark;
+--paper:light-dark(#eef3fa,#0e1626);--sheet:light-dark(#ffffff,#152036);--grid:light-dark(rgba(60,100,170,.13),rgba(140,170,230,.08));
+--line:light-dark(#d3dcea,#2a3956);--ink:light-dark(#1b2847,#e7edf9);--ink2:light-dark(#46567a,#b2bfd8);--ink3:light-dark(#5f6e8c,#8f9cb8);
+--pen:light-dark(#2448b8,#8fb1ff);--pen-ink:light-dark(#ffffff,#0e1626);--hl:light-dark(#ffd3c2,rgba(255,145,115,.32));
+--red:light-dark(#c8323f,#ff8e98);--green:light-dark(#176b45,#72d8a3);--margin:light-dark(rgba(200,50,63,.42),rgba(255,142,152,.35));
+--soft:light-dark(#f3f6fb,#1a2741)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pen)}
+.hand{font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;font-size:1.3em;line-height:1}
+.wrap{max-width:780px;margin:0 auto}
+.band{padding:clamp(24px,4vw,48px) max(16px,4vw,env(safe-area-inset-left,0px))}
+.scroll{overflow-x:auto}
+/* bara de sus */
+.top{position:sticky;top:0;z-index:5;background:var(--sheet);border-bottom:1px solid var(--line);padding:0 max(16px,4vw,env(safe-area-inset-left,0px));padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
+.brand{font-family:Caveat,cursive;font-weight:700;font-size:26px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav a{flex:none;padding:10px 10px;border-radius:6px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:15px}
+.nav a:hover{color:var(--pen);background:var(--soft)}
+.total{white-space:nowrap;font-size:15px;color:var(--ink2)}
+.total b{color:var(--ink)}
+/* titlu + foaia de punctaj */
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.hero p{max-width:62ch;margin:0 0 20px;color:var(--ink2)}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:18px 20px 18px 64px;margin:0 0 20px}
+.sheet::before{content:"";position:absolute;left:48px;top:0;bottom:0;border-left:2px solid var(--margin)}
+.score h2{font-size:22px;margin:0 0 4px;line-height:1.2}
+.score .muted{margin:0 0 14px}
+.srow{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sname{font-weight:700;color:var(--ink);text-decoration:none}
+.squares{display:flex;flex-wrap:wrap;gap:10px}
+.grp{display:flex;flex-wrap:wrap;gap:3px}
+.sq{display:block;width:22px;height:22px;border:1.5px solid var(--line);border-radius:2px;background:var(--sheet)}
+.sq:hover{border-color:var(--pen)}
+.sq.full{background:var(--green);border-color:var(--green)}
+.sq.half{background:linear-gradient(135deg,var(--green) 50%,var(--sheet) 50%);border-color:var(--green)}
+.sq.zero{border:1.5px dashed var(--red)}
+.sval{text-align:right;white-space:nowrap;color:var(--ink2);font-size:15px}
+.sval .pts{color:var(--ink);font-size:20px}
+.nota{display:block;font-family:Caveat,cursive;font-size:22px;color:var(--pen);line-height:1.1}
+.nota b{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:15px;color:var(--ink2)}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend .sq{width:16px;height:16px}
+.reset{margin-top:14px}
+.muted{color:var(--ink3);font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* secțiuni */
+h2{font-size:clamp(28px,4.5vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--ink2);margin:0 0 20px}
+h3.sub{font-size:21px;margin:28px 0 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+h3.sub span{font-weight:400;font-size:15px;color:var(--ink3)}
+.intro{margin:0 0 8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+/* formule */
+.fgroup h3,.tgroup h3{font-size:21px;margin:0 0 6px}
+.fgroup,.tgroup{margin-bottom:20px}
+.formula{padding:14px 0;border-top:1px solid var(--line)}
+.formula:first-of-type{border-top:0}
+.formula h4{margin:0;font-size:17px}
+.formula p{margin:4px 0 0;color:var(--ink2)}
+.formula:target,.ex:target{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:var(--hl)}100%{background:transparent}}
+.katex{font-size:1.08em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:8px 0}
+.tt{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+.tt th,.tt td{border:1px solid var(--line);padding:6px 10px;text-align:center;white-space:nowrap}
+.tt th{background:var(--soft);font-weight:400}
+.uses{font-size:14px;color:var(--ink3);margin-top:8px}
+.chip{display:inline-block;padding:2px 8px;margin:2px 0;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--pen);font-size:14px;white-space:nowrap;background:var(--sheet)}
+.chip:hover{border-color:var(--pen)}
+/* exerciții */
+.ex{position:relative;padding:18px 0 20px;border-top:1px dashed var(--line)}
+.ex:first-child,.intro+.ex{border-top:0}
+.ex-head{position:absolute;left:-58px;top:16px;width:42px;text-align:right}
+.nr{font-family:Caveat,cursive;font-weight:700;font-size:22px;color:var(--red);line-height:1;white-space:nowrap}
+.ex-head .box{display:block;font-size:13px;color:var(--ink3);margin-top:4px}
+.q{margin:0 0 12px}
+.q .katex-display{margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fld{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.fld.wide{flex:1 1 260px}
+.fld input{font:inherit;font-size:16px;width:7.5em;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink)}
+.fld.wide input{width:100%}
+.fld input:focus{outline:2px solid var(--pen);outline-offset:1px;border-color:var(--pen)}
+.fld input.bad{border-color:var(--red)}
+.fld input.ok{border-color:var(--green)}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:8px 18px;border-radius:4px;border:1.5px solid var(--pen);background:var(--pen);color:var(--pen-ink);font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--pen)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.opts{display:grid;gap:8px}
+.opt{min-height:44px;text-align:left;padding:10px 14px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--pen)}
+.opt.tf{min-width:9em;text-align:center;font-weight:600}
+.opt.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--sheet))}
+.opt.wrong{border-color:var(--red);text-decoration:line-through;text-decoration-color:var(--red);color:var(--ink3)}
+.opt:disabled{cursor:default}
+.fb{margin:10px 0 0;min-height:0}
+.fb:empty{display:none}
+.fb.ok{color:var(--green);font-weight:600}
+.fb.no{color:var(--red)}
+.fb.info{color:var(--ink2)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tool{min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-weight:600;font-size:15px}
+.tool:hover{border-color:var(--pen);color:var(--pen)}
+.tool[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+.panel{margin-top:12px;padding:12px 16px;border-radius:4px}
+.panel p{margin:0}
+.hint{background:var(--soft)}
+.traps{border:1.5px dashed var(--red)}
+.traps .hand{color:var(--red);margin-bottom:6px}
+.traps ul{margin:0;padding-left:20px}
+.traps li+li{margin-top:6px}
+.sol{background:var(--soft)}
+.steps{margin:0;padding-left:22px}
+.steps li{padding:3px 0}
+.steps li::marker{color:var(--ink3)}
+.final{margin-top:10px!important;padding-top:10px;border-top:1px solid var(--line)}
+.final .hand{color:var(--pen)}
+.final .katex,.final{font-weight:600}
+.note{margin-top:8px!important;color:var(--ink2);font-size:16px}
+.stamp{position:absolute;right:0;top:12px;font-family:Caveat,cursive;font-weight:700;font-size:22px;color:var(--green);border:2px solid var(--green);border-radius:6px;padding:0 8px;transform:rotate(-6deg);opacity:0;pointer-events:none;line-height:1.3;background:var(--sheet)}
+.ex.done .stamp{opacity:1}
+.ex.done.p3 .stamp{color:var(--pen);border-color:var(--pen)}
+.ex.done.p0 .stamp{color:var(--red);border-color:var(--red)}
+.ex.done .q{padding-right:110px}
+.ex.pop .stamp{animation:press .35s ease-out}
+@keyframes press{0%{transform:rotate(-6deg) scale(1.6);opacity:0}100%{transform:rotate(-6deg) scale(1);opacity:1}}
+/* desene */
+.plot{margin:12px 0 4px}
+.plot svg{display:block;max-width:100%;height:auto;background:var(--sheet);border:1px solid var(--line);border-radius:3px}
+.plot .g{stroke:var(--grid);stroke-width:1}
+.plot .ax{stroke:var(--ink3);stroke-width:1.2}
+.plot .tk{fill:var(--ink3);font-size:11px;font-family:"Source Sans 3",sans-serif}
+.plot .ln{stroke:var(--pen);stroke-width:2}
+.plot .ln.ref{stroke:var(--ink2);stroke-dasharray:6 4}
+.plot .lb{fill:var(--pen);font:italic 600 15px "Source Sans 3",sans-serif}
+.plot .lb.ref{fill:var(--ink2)}
+.plot .sg{stroke:var(--ink2);stroke-width:2}
+.plot .sg.soft{stroke:var(--ink3);stroke-dasharray:4 3;stroke-width:1.5}
+.plot .sg.acc{stroke:var(--red);stroke-width:2}
+.plot .pt{fill:var(--ink);stroke:var(--sheet);stroke-width:1.5}
+.plot .pl{fill:var(--ink);font:italic 600 16px "Source Sans 3",sans-serif;paint-order:stroke;stroke:var(--sheet);stroke-width:4px}
+/* capcane */
+.tlist{list-style:none;margin:0;padding:0}
+.tlist li{padding:12px 0;border-top:1px solid var(--line)}
+.tlist li:first-child{border-top:0}
+.tlist p{margin:0}
+footer{color:var(--ink2);font-size:15px}
+footer p{max-width:70ch}
+@media (max-width:600px){
+  body{font-size:16px}
+  .sheet{padding:14px 14px 14px 46px}
+  .sheet::before{left:36px}
+  .ex-head{left:-46px;width:34px}
+  .nr{font-size:18px;white-space:normal;display:block;line-height:1.05}
+  .srow{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+  .squares{grid-column:1/-1;grid-row:2}
+  .sq{width:20px;height:20px}
+  .total{display:none}
+  .ex.done .q{padding-right:0;padding-top:30px}
+  .stamp{top:10px;font-size:19px}
+  .tt th,.tt td{padding:5px 6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+@media print{.top,.tools,.ans,.opts,.reset{display:none}.panel[hidden]{display:block!important}body{background:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#start">Mate IX</a>
+    <nav class="nav" aria-label="Secțiuni">
+      <a href="#formule">Formule</a><a href="#model-4">Modelul 4</a><a href="#model-6">Modelul 6</a><a href="#model-7">Modelul 7</a><a href="#capcane">Capcane</a>
+    </nav>
+    <span class="total"><b id="tot">0</b> / 270 p</span>
+  </div>
+</header>
+<main>
+<section class="band hero" id="start">
+  <div class="wrap">
+    <h1>Modelele 4, 6 și 7, rezolvate pas cu pas</h1>
+    <p>Evaluarea standardizată la matematică, clasa a IX-a, decembrie 2026: logică, progresii și geometrie analitică. Lucrează fiecare exercițiu pe hârtie, scrie răspunsul și apasă Verifică. Abia apoi deschide rezolvarea.</p>
+    <div class="sheet score">
+      <h2>Foaia de punctaj</h2>
+      <p class="muted">Fiecare pătrățel e un exercițiu de 6 puncte. Atinge unul ca să sari la el.</p>
+      <!--SCORE-->
+      <ul class="legend">
+        <li><span class="sq full"></span> 6p, rezolvat singur</li>
+        <li><span class="sq half"></span> 3p, cu indiciu, capcane sau o greșeală la grilă</li>
+        <li><span class="sq zero"></span> 0p, cu rezolvarea deschisă</li>
+      </ul>
+      <button type="button" class="btn ghost reset" id="reset">Șterge progresul</button>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="formule">
+  <div class="wrap">
+    <h2>Formulele folosite</h2>
+    <p class="lead">Toate formulele din rezolvări, pe capitole. Sub fiecare vezi exercițiile în care apare.</p>
+    <div class="sheet"><!--FORMULAS--></div>
+  </div>
+</section>
+
+<!--MODELS-->
+
+<section class="band" id="capcane">
+  <div class="wrap">
+    <h2>Capcanele care se repetă</h2>
+    <p class="lead">Greșelile care apar în mai multe modele. Citește-le în ziua dinaintea evaluării.</p>
+    <div class="sheet"><!--TRAPS--></div>
+  </div>
+</section>
+</main>
+<footer class="band">
+  <div class="wrap">
+    <p>Subiectele sunt modelele 4, 6 și 7 de la Colegiul Economic „Nicolae Kretzulescu”. Rezolvările nu sunt baremul oficial, așa că punctajul pe pași poate fi altul. Negația e scrisă ca în subiecte, <!--NEG-->; la clasă poate apărea și <!--NEG2-->.</p>
+    <p id="saved">Progresul se păstrează doar în browserul acesta.</p>
+  </div>
+</footer>
+<script>
+{
+const C = /*CHECKS*/;
+const KEY = 'eval-mate-ix-m467-v1';
+let S = {};
+let canSave = true;
+try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { canSave = false; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canSave = false; } };
+if (!canSave) document.getElementById('saved').textContent = 'Progresul nu se poate salva aici: se pierde la închiderea paginii.';
+const st = (id) => (S[id] ||= {});
+const earned = (r) => (r && r.ok ? (r.h >= 2 ? 0 : r.h === 1 ? 3 : 6) : 0);
+const fmt = (n) => String(Math.round(n * 1000) / 1000).replace('-', '−').replace('.', ',');
+const near = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+
+function num(s) {
+  s = s.replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^.*=/, '').replace(',', '.');
+  const m = s.match(/^([+-]?\d+(?:\.\d+)?)(?:\/([+-]?\d+(?:\.\d+)?))?$/);
+  if (!m) return NaN;
+  return m[2] !== undefined ? +m[1] / +m[2] : +m[1];
+}
+function nums(s) {
+  s = s.replace(/[−–]/g, '-').replace(/[a-zA-Z]+_?\d+|[a-zA-Z]+[₀-₉]+/g, ' ').replace(/(\d),(\d)/g, '$1.$2');
+  const r = [];
+  for (const m of s.matchAll(/([+-]?\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/g)) r.push(m[2] ? +m[1] / +m[2] : +m[1]);
+  return r;
+}
+function parseExpr(s) {
+  let i = 0;
+  const peek = () => s[i];
+  const expr = () => {
+    let v = term();
+    while (peek() === '+' || peek() === '-') {
+      const op = s[i++], l = v, r = term();
+      v = op === '+' ? (x, y) => l(x, y) + r(x, y) : (x, y) => l(x, y) - r(x, y);
+    }
+    return v;
+  };
+  const term = () => {
+    let v = unary();
+    for (;;) {
+      const c = peek();
+      if (c === '*' || c === '/') { i++; const l = v, r = unary(); v = c === '*' ? (x, y) => l(x, y) * r(x, y) : (x, y) => l(x, y) / r(x, y); }
+      else if (c && /[0-9.xy(]/.test(c)) { const l = v, r = power(); v = (x, y) => l(x, y) * r(x, y); }
+      else break;
+    }
+    return v;
+  };
+  const unary = () => {
+    if (peek() === '-') { i++; const r = unary(); return (x, y) => -r(x, y); }
+    if (peek() === '+') { i++; return unary(); }
+    return power();
+  };
+  const power = () => {
+    const b = atom();
+    if (peek() === '^') { i++; const e = unary(); return (x, y) => Math.pow(b(x, y), e(x, y)); }
+    return b;
+  };
+  const atom = () => {
+    const c = peek();
+    if (c === 'x') { i++; return (x) => x; }
+    if (c === 'y') { i++; return (x, y) => y; }
+    if (c === '(') { i++; const v = expr(); if (peek() !== ')') throw 0; i++; return v; }
+    const m = s.slice(i).match(/^\d+(?:\.\d+)?|^\.\d+/);
+    if (m) { i += m[0].length; const n = +m[0]; return () => n; }
+    throw 0;
+  };
+  try { const v = expr(); return i === s.length ? v : null; } catch (e) { return null; }
+}
+function parseEq(src) {
+  const s = src.replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/\s+/g, '').replace(/(\d),(\d)/g, '$1.$2').toLowerCase();
+  const sides = s.split('=');
+  if (sides.length !== 2 || !sides[0] || !sides[1]) return null;
+  const L = parseExpr(sides[0]), R = parseExpr(sides[1]);
+  return L && R ? (x, y) => L(x, y) - R(x, y) : null;
+}
+const pt = (n, x, y) => `${n}(${fmt(x)}, ${fmt(y)})`;
+
+function checkLine(c, v) {
+  const f = parseEq(v);
+  if (!f) return { ok: false, m: 'Nu pot citi ecuația. Scrie-o, de exemplu, ca y = 2x + 1 sau 2x − y + 1 = 0.' };
+  const g = f(0, 0), al = f(1, 0) - g, be = f(0, 1) - g;
+  const sc = Math.max(Math.abs(al), Math.abs(be), Math.abs(g), 1e-12);
+  const lin = [[2, 3], [-1, 4], [0.5, -2], [7, -5]].every(([x, y]) => { const r = f(x, y); return isFinite(r) && Math.abs(r - (al * x + be * y + g)) < 1e-6 * sc; });
+  if (!lin || !isFinite(g)) return { ok: false, m: 'Ecuația nu e de gradul I în x și y, deci nu descrie o dreaptă.' };
+  if (Math.abs(al) < 1e-9 && Math.abs(be) < 1e-9) return { ok: false, m: 'Ecuația nu conține nici x, nici y.' };
+  const u = [al / sc, be / sc, g / sc];
+  const prop = (p, q) => Math.abs(p[0] * q[1] - p[1] * q[0]) < 1e-6 && Math.abs(p[0] * q[2] - p[2] * q[0]) < 1e-6 && Math.abs(p[1] * q[2] - p[2] * q[1]) < 1e-6;
+  const [a, b] = c.abc;
+  if (prop(u, c.abc)) return { ok: true };
+  if (c.par && prop(u, c.par)) return { ok: false, m: 'Asta e chiar dreapta d. Paralela are aceeași pantă, dar trece prin punctul dat.' };
+  const fail = c.pts.filter(([n, x, y]) => Math.abs(u[0] * x + u[1] * y + u[2]) > 1e-6);
+  const parallel = Math.abs(u[0] * b - u[1] * a) < 1e-6 * Math.max(Math.abs(a), Math.abs(b));
+  if (!fail.length) return { ok: false, m: 'Dreapta ta trece prin punctul dat, dar panta nu e bună.' };
+  const list = fail.map(([n, x, y]) => pt(n, x, y)).join(' și ');
+  if (parallel) return { ok: false, m: `Panta e bună, dar ${list} nu verifică ecuația ta. Verifică semnele.` };
+  return { ok: false, m: `${list} nu ${fail.length > 1 ? 'verifică' : 'verifică'} ecuația ta.` };
+}
+
+function trapFor(c, vals) {
+  for (const t of c.traps || []) if (t.v.length === vals.length && t.v.every((x, i) => near(vals[i], x))) return t.m;
+  return null;
+}
+
+function render(id) {
+  const el = document.getElementById(id), r = S[id];
+  const p = earned(r);
+  el.classList.toggle('done', !!(r && r.ok));
+  el.classList.toggle('p3', p === 3);
+  el.classList.toggle('p0', !!(r && r.ok) && p === 0);
+  el.querySelector('.stamp').textContent = r && r.ok ? (p === 6 ? 'rezolvat, 6p' : p === 3 ? 'cu ajutor, 3p' : 'cu rezolvarea, 0p') : '';
+}
+function score() {
+  let tot = 0;
+  for (const row of document.querySelectorAll('.srow')) {
+    let sum = 0;
+    for (const sq of row.querySelectorAll('.sq')) {
+      const r = S[sq.dataset.id], p = earned(r);
+      sum += p;
+      sq.className = 'sq' + (r && r.ok ? (p === 6 ? ' full' : p === 3 ? ' half' : ' zero') : '');
+    }
+    tot += sum;
+    row.querySelector('.pts').textContent = sum;
+    row.querySelector('.nota b').textContent = ((sum + 10) / 10).toFixed(2).replace('.', ',');
+  }
+  document.getElementById('tot').textContent = tot;
+}
+function say(el, cls, html) { const fb = el.querySelector('.fb'); fb.className = 'fb ' + cls; fb.innerHTML = html; }
+function solve(id, el) {
+  const r = st(id);
+  r.ok = true; save(); render(id); score();
+  const p = earned(r);
+  if (C[id].t === 'self') say(el, 'ok', `Notat: +${p}p. Compară demonstrația ta cu rezolvarea.`); else
+  say(el, 'ok', p === 6 ? 'Corect! +6p.' : p === 3 ? 'Corect! +3p, pentru că ai folosit ajutor.' : 'Corect. Nu primești puncte, pentru că ai deschis rezolvarea; reia exercițiul altă dată fără ea.');
+  el.classList.add('pop');
+}
+function help(id, lvl) {
+  const r = st(id);
+  if (r.ok || C[id].t === 'self') return false;
+  if ((r.h || 0) >= lvl) return false;
+  r.h = lvl; save(); return true;
+}
+
+for (const el of document.querySelectorAll('.ex')) {
+  const id = el.id, c = C[id];
+  const r = S[id];
+  // grilă
+  el.querySelectorAll('.opt:not(.tf)').forEach((b) => b.addEventListener('click', () => {
+    if (st(id).ok) return;
+    const i = +b.dataset.i;
+    if (i === c.c) { b.classList.add('right'); el.querySelectorAll('.opt').forEach((o) => (o.disabled = true)); solve(id, el); }
+    else { b.classList.add('wrong'); b.disabled = true; help(id, 1); say(el, 'no', (c.o[i] || 'Nu e varianta corectă.') + ' Mai încearcă.'); }
+  }));
+  // adevărat / fals
+  el.querySelectorAll('.opt.tf').forEach((b) => b.addEventListener('click', () => {
+    if (st(id).ok) return;
+    const v = b.dataset.v === '1';
+    if (v === c.a) { b.classList.add('right'); el.querySelectorAll('.opt').forEach((o) => (o.disabled = true)); solve(id, el); }
+    else { b.classList.add('wrong'); b.disabled = true; help(id, 2); say(el, 'no', c.why + ' Alege cealaltă variantă.'); }
+  }));
+  const selfBtn = el.querySelector('.self');
+  if (selfBtn) selfBtn.addEventListener('click', () => { if (!st(id).ok) solve(id, el); selfBtn.disabled = true; });
+  // câmpuri
+  const form = el.querySelector('form.ans');
+  if (form) {
+    const ins = [...form.querySelectorAll('input')];
+    if (r && r.v) ins.forEach((inp, k) => (inp.value = r.v[k] || ''));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = ins.map((x) => x.value.trim());
+      st(id).v = raw; save();
+      if (raw.some((x) => !x)) { say(el, 'info', 'Completează răspunsul întâi.'); return; }
+      ins.forEach((x) => x.classList.remove('ok', 'bad'));
+      if (c.t === 'fields') {
+        const vals = raw.map(num);
+        if (vals.some(isNaN)) { say(el, 'info', 'Scrie un număr, de exemplu 12, −3, 2,5 sau 1/3.'); return; }
+        const okEach = vals.map((v, k) => near(v, c.f[k].a));
+        if (okEach.every(Boolean)) { ins.forEach((x) => x.classList.add('ok')); return st(id).ok ? say(el, 'ok', 'Corect.') : solve(id, el); }
+        ins.forEach((x, k) => x.classList.add(okEach[k] ? 'ok' : 'bad'));
+        const t = trapFor(c, vals);
+        const part = c.f.length > 1 && okEach.some(Boolean) ? ' O parte e corectă (chenar verde).' : '';
+        say(el, 'no', (t || 'Nu încă.') + part + ' Mai încearcă sau deschide indiciul.');
+      } else if (c.t === 'set') {
+        const vals = nums(raw[0]);
+        if (!vals.length) { say(el, 'info', 'Scrie valorile separate prin „;”, de exemplu 4; −1/2.'); return; }
+        const uniq = vals.filter((v, i) => vals.findIndex((w) => near(w, v)) === i);
+        const good = uniq.filter((v) => c.a.some((a) => near(v, a)));
+        if (good.length === c.a.length && uniq.length === c.a.length) { ins[0].classList.add('ok'); return st(id).ok ? say(el, 'ok', 'Corect.') : solve(id, el); }
+        ins[0].classList.add('bad');
+        let m = 'Nu încă.';
+        if (good.length && good.length === uniq.length) m = `Ai găsit ${good.length === 1 ? 'o soluție' : 'o parte din soluții'}, dar sunt ${c.a.length}. Nu pierde soluția negativă.`;
+        else if (good.length) m = 'Una dintre valori nu e soluție. Verifică prin înlocuire în cei trei termeni.';
+        say(el, 'no', m + ' Mai încearcă sau deschide indiciul.');
+      } else if (c.t === 'line') {
+        const res = checkLine(c, raw[0]);
+        if (res.ok) { ins[0].classList.add('ok'); return st(id).ok ? say(el, 'ok', 'Corect.') : solve(id, el); }
+        ins[0].classList.add('bad');
+        say(el, 'no', res.m + ' Mai încearcă sau deschide indiciul.');
+      }
+    });
+  }
+  // indiciu / capcane / rezolvare
+  el.querySelectorAll('.tool').forEach((b) => b.addEventListener('click', () => {
+    const panel = document.getElementById(b.getAttribute('aria-controls'));
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    if (!open) return;
+    const lvl = b.dataset.p === 's' ? 2 : 1;
+    if (help(id, lvl)) say(el, 'info', lvl === 2 ? 'Ai deschis rezolvarea: exercițiul nu mai intră în punctaj.' : 'Cu ajutor, exercițiul mai valorează 3p.');
+  }));
+  // starea salvată
+  if (r && r.ok) {
+    if (c.t === 'mc') el.querySelector(`.opt[data-i="${c.c}"]`).classList.add('right');
+    if (c.t === 'tf') el.querySelector(`.opt.tf[data-v="${c.a ? 1 : 0}"]`).classList.add('right');
+    el.querySelectorAll('.opt, .self').forEach((o) => (o.disabled = true));
+  }
+  render(id);
+}
+score();
+
+const reset = document.getElementById('reset');
+let armed = 0;
+reset.addEventListener('click', () => {
+  if (Date.now() - armed > 4000) { armed = Date.now(); reset.textContent = 'Apasă din nou ca să ștergi tot'; setTimeout(() => (reset.textContent = 'Șterge progresul'), 4000); return; }
+  S = {}; save(); armed = 0; reset.textContent = 'Șterge progresul';
+  for (const el of document.querySelectorAll('.ex')) {
+    el.classList.remove('pop');
+    el.querySelectorAll('input').forEach((x) => { x.value = ''; x.classList.remove('ok', 'bad'); });
+    el.querySelectorAll('.opt, .self').forEach((o) => { o.disabled = false; o.classList.remove('right', 'wrong'); });
+    el.querySelectorAll('.tool').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    el.querySelectorAll('.panel').forEach((p) => (p.hidden = true));
+    const fb = el.querySelector('.fb'); fb.textContent = ''; fb.className = 'fb';
+    render(el.id);
+  }
+  score();
+});
+}
+</script>
+</body>
+</html>
