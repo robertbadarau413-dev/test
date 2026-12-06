@@ -6,149 +6,140 @@
 <title>Mate IX: modelele 4, 6, 7</title>
 <style>
 /* VOICE everyday: un caiet de pregătire pentru evaluare, calm și exact
-   IDEA caietul de matematică cu pătrățele și margine roșie, corectat cu pixul
+   IDEA caietul de matematică cu pătrățele, cu margine roșie în care profesorul notează punctajul
    PICTURE foaia de punctaj: fiecare exercițiu e un pătrățel care se colorează; desenele în reper stau pe pătrățele
-   COLOUR hârtie albăstruie, cerneală bleumarin, pix albastru, roșu de corectură, verde de ștampilă, marker somon
-   TYPE Caveat (scris de mână, doar pentru note și ștampile) + Source Sans 3
-   LAYOUT o coloană de foi de 780px; sus titlul și foaia de punctaj; pe telefon aceeași ordine */
+   COLOUR hârtie albăstruie, cerneală bleumarin, pix albastru, roșu de corectură, verde pentru punctaj luat
+   TYPE Source Sans 3 pentru tot; Caveat doar pentru ce scrie profesorul în margine (model, puncte, nota)
+   LAYOUT o coloană de 780px; titlul și foaia de punctaj, apoi formulele, apoi exercițiile grupate pe poziție */
 /*FONTS*/
 /*KATEX*/
 :root{color-scheme:light dark;
 --paper:light-dark(#eef3fa,#0e1626);--sheet:light-dark(#ffffff,#152036);--grid:light-dark(rgba(60,100,170,.13),rgba(140,170,230,.08));
 --line:light-dark(#d3dcea,#2a3956);--ink:light-dark(#1b2847,#e7edf9);--ink2:light-dark(#46567a,#b2bfd8);--ink3:light-dark(#5f6e8c,#8f9cb8);
---pen:light-dark(#2448b8,#8fb1ff);--pen-ink:light-dark(#ffffff,#0e1626);--hl:light-dark(#ffd3c2,rgba(255,145,115,.32));
+--pen:light-dark(#2448b8,#8fb1ff);--pen-ink:light-dark(#ffffff,#0e1626);--hl:light-dark(#fff1c9,rgba(255,214,120,.14));
 --red:light-dark(#c8323f,#ff8e98);--green:light-dark(#176b45,#72d8a3);--margin:light-dark(rgba(200,50,63,.42),rgba(255,142,152,.35));
 --soft:light-dark(#f3f6fb,#1a2741)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
 body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--pen)}
-.hand{font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;font-size:1.3em;line-height:1}
+a{color:var(--pen);text-underline-offset:2px}
 .wrap{max-width:780px;margin:0 auto}
-.band{padding:clamp(24px,4vw,48px) max(16px,4vw,env(safe-area-inset-left,0px))}
+.band{padding:clamp(24px,4vw,44px) max(16px,4vw,env(safe-area-inset-left,0px))}
 .scroll{overflow-x:auto}
-/* bara de sus */
-.top{position:sticky;top:0;z-index:5;background:var(--sheet);border-bottom:1px solid var(--line);padding:0 max(16px,4vw,env(safe-area-inset-left,0px));padding-top:env(safe-area-inset-top,0px)}
-.top .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
-.brand{font-family:Caveat,cursive;font-weight:700;font-size:26px;color:var(--ink);text-decoration:none;white-space:nowrap}
-.nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
-.nav a{flex:none;padding:10px 10px;border-radius:6px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:15px}
-.nav a:hover{color:var(--pen);background:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* bara de sus: doar secțiunile și punctajul */
+.top{position:sticky;top:0;z-index:5;background:var(--sheet);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top,0px) max(16px,4vw,env(safe-area-inset-left,0px)) 0}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:52px}
+.nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav a{flex:none;padding:12px 10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border-bottom:2px solid transparent}
+.nav a:hover{border-bottom-color:var(--pen);color:var(--pen)}
 .total{white-space:nowrap;font-size:15px;color:var(--ink2)}
 .total b{color:var(--ink)}
 /* titlu + foaia de punctaj */
-h1{font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-.hero p{max-width:62ch;margin:0 0 20px;color:var(--ink2)}
-.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:18px 20px 18px 64px;margin:0 0 20px}
-.sheet::before{content:"";position:absolute;left:48px;top:0;bottom:0;border-left:2px solid var(--margin)}
-.score h2{font-size:22px;margin:0 0 4px;line-height:1.2}
-.score .muted{margin:0 0 14px}
-.srow{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.sname{font-weight:700;color:var(--ink);text-decoration:none}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.hero p{max-width:64ch;margin:0 0 20px}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);padding:18px 20px 18px 72px;margin:0 0 20px}
+.sheet::before{content:"";position:absolute;left:56px;top:0;bottom:0;border-left:2px solid var(--margin)}
+.score h2{font-size:22px;margin:0 0 12px;line-height:1.2}
+.srow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sname{font-weight:700}
 .squares{display:flex;flex-wrap:wrap;gap:10px}
 .grp{display:flex;flex-wrap:wrap;gap:3px}
-.sq{display:block;width:22px;height:22px;border:1.5px solid var(--line);border-radius:2px;background:var(--sheet)}
+.sq{display:block;width:22px;height:22px;border:1.5px solid var(--line);background:var(--sheet)}
 .sq:hover{border-color:var(--pen)}
 .sq.full{background:var(--green);border-color:var(--green)}
 .sq.half{background:linear-gradient(135deg,var(--green) 50%,var(--sheet) 50%);border-color:var(--green)}
 .sq.zero{border:1.5px dashed var(--red)}
 .sval{text-align:right;white-space:nowrap;color:var(--ink2);font-size:15px}
 .sval .pts{color:var(--ink);font-size:20px}
-.nota{display:block;font-family:Caveat,cursive;font-size:22px;color:var(--pen);line-height:1.1}
-.nota b{font-weight:700}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:15px;color:var(--ink2)}
+.nota{display:block;font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;font-size:23px;color:var(--red);line-height:1.1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;font-size:15px;color:var(--ink2)}
 .legend li{display:flex;align-items:center;gap:6px}
 .legend .sq{width:16px;height:16px}
 .reset{margin-top:14px}
-.muted{color:var(--ink3);font-size:15px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* secțiuni */
-h2{font-size:clamp(28px,4.5vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
-.lead{color:var(--ink2);margin:0 0 20px}
-h3.sub{font-size:21px;margin:28px 0 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-h3.sub span{font-weight:400;font-size:15px;color:var(--ink3)}
-.intro{margin:0 0 8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(28px,4.5vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px}
+.pts-h{font-size:17px;font-weight:400;letter-spacing:0;color:var(--ink2);white-space:nowrap}
+.lead{margin:0 0 18px;max-width:64ch}
+.jump{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 18px;font-weight:600}
+.jump a{padding:6px 0;text-decoration:none;border-bottom:1.5px solid var(--line)}
+.jump a:hover{border-bottom-color:var(--pen)}
+.ghead{padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.ghead h3{font-size:22px;line-height:1.2;margin:0 0 6px}
+.gnr{color:var(--red);margin-right:4px}
+.method{margin:0;max-width:64ch}
 /* formule */
-.fgroup h3,.tgroup h3{font-size:21px;margin:0 0 6px}
-.fgroup,.tgroup{margin-bottom:20px}
+.fgroup h3,.tgroup h3{font-size:21px;margin:0 0 4px}
+.fgroup,.tgroup{margin-bottom:22px}
 .formula{padding:14px 0;border-top:1px solid var(--line)}
 .formula:first-of-type{border-top:0}
 .formula h4{margin:0;font-size:17px}
-.formula p{margin:4px 0 0;color:var(--ink2)}
-.formula:target,.ex:target{animation:flash 1.6s ease-out}
-@keyframes flash{0%{background:var(--hl)}100%{background:transparent}}
+.formula p{margin:4px 0 0}
+.formula:target,.ex:target{background:var(--hl);box-shadow:0 0 0 12px var(--hl)}
 .katex{font-size:1.08em}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:8px 0}
 .tt{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
 .tt th,.tt td{border:1px solid var(--line);padding:6px 10px;text-align:center;white-space:nowrap}
 .tt th{background:var(--soft);font-weight:400}
-.uses{font-size:14px;color:var(--ink3);margin-top:8px}
-.chip{display:inline-block;padding:2px 8px;margin:2px 0;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--pen);font-size:14px;white-space:nowrap;background:var(--sheet)}
-.chip:hover{border-color:var(--pen)}
+.uses{font-size:15px;color:var(--ink2);margin-top:8px}
 /* exerciții */
-.ex{position:relative;padding:18px 0 20px;border-top:1px dashed var(--line)}
-.ex:first-child,.intro+.ex{border-top:0}
-.ex-head{position:absolute;left:-58px;top:16px;width:42px;text-align:right}
-.nr{font-family:Caveat,cursive;font-weight:700;font-size:22px;color:var(--red);line-height:1;white-space:nowrap}
-.ex-head .box{display:block;font-size:13px;color:var(--ink3);margin-top:4px}
+.ex{position:relative;padding:18px 0 22px;border-top:1px dashed var(--line)}
+.ghead+.ex{border-top:0}
+.mg{position:absolute;right:calc(100% + 24px);top:16px;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;line-height:1}
+.mn{font-size:24px;color:var(--red)}
+.mp{margin-top:6px;font-size:20px;color:var(--ink3)}
+.ex.done .mp{color:var(--green)}
+.ex.done.p3 .mp{color:var(--pen)}
+.ex.done.p0 .mp{color:var(--red)}
+.ctx{margin:0 0 4px;color:var(--ink2);font-size:16px}
 .q{margin:0 0 12px}
 .q .katex-display{margin:4px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .fld{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .fld.wide{flex:1 1 260px}
-.fld input{font:inherit;font-size:16px;width:7.5em;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink)}
+.fld input{font:inherit;font-size:16px;width:7.5em;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
 .fld.wide input{width:100%}
 .fld input:focus{outline:2px solid var(--pen);outline-offset:1px;border-color:var(--pen)}
 .fld input.bad{border-color:var(--red)}
 .fld input.ok{border-color:var(--green)}
 button{font:inherit;cursor:pointer}
-.btn{min-height:44px;padding:8px 18px;border-radius:4px;border:1.5px solid var(--pen);background:var(--pen);color:var(--pen-ink);font-weight:600}
-.btn:hover{filter:brightness(1.08)}
+.btn{min-height:44px;padding:8px 18px;border-radius:3px;border:1.5px solid var(--pen);background:var(--pen);color:var(--pen-ink);font-weight:600}
 .btn.ghost{background:transparent;color:var(--pen)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
 .opts{display:grid;gap:8px}
-.opt{min-height:44px;text-align:left;padding:10px 14px;border:1.5px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);line-height:1.45}
+.opt{min-height:44px;text-align:left;padding:10px 14px;border:1.5px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink);line-height:1.45}
 .opt:hover:not(:disabled){border-color:var(--pen)}
 .opt.tf{min-width:9em;text-align:center;font-weight:600}
-.opt.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--sheet))}
+.opt.right{border-color:var(--green);color:var(--green);font-weight:600}
 .opt.wrong{border-color:var(--red);text-decoration:line-through;text-decoration-color:var(--red);color:var(--ink3)}
 .opt:disabled{cursor:default}
-.fb{margin:10px 0 0;min-height:0}
+.fb{margin:10px 0 0}
 .fb:empty{display:none}
 .fb.ok{color:var(--green);font-weight:600}
 .fb.no{color:var(--red)}
 .fb.info{color:var(--ink2)}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.tool{min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-weight:600;font-size:15px}
-.tool:hover{border-color:var(--pen);color:var(--pen)}
-.tool[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
-.panel{margin-top:12px;padding:12px 16px;border-radius:4px}
+.tools{display:flex;flex-wrap:wrap;gap:0;margin-top:14px;border-bottom:1px solid var(--line)}
+.tool{min-height:44px;padding:8px 14px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:transparent;color:var(--ink2);font-weight:600;font-size:15px}
+.tool:hover{color:var(--pen)}
+.tool[aria-expanded=true]{color:var(--ink);border-bottom-color:var(--pen)}
+.panel{margin-top:12px}
 .panel p{margin:0}
-.hint{background:var(--soft)}
-.traps{border:1.5px dashed var(--red)}
-.traps .hand{color:var(--red);margin-bottom:6px}
-.traps ul{margin:0;padding-left:20px}
+.hint{padding:0 0 0 2px}
+.traps{padding:10px 14px;border:1.5px dashed var(--red)}
+.traps b{color:var(--red)}
+.traps ul{margin:4px 0 0;padding-left:20px}
 .traps li+li{margin-top:6px}
-.sol{background:var(--soft)}
+.sol{padding:12px 16px;background:var(--soft)}
 .steps{margin:0;padding-left:22px}
 .steps li{padding:3px 0}
 .steps li::marker{color:var(--ink3)}
-.final{margin-top:10px!important;padding-top:10px;border-top:1px solid var(--line)}
-.final .hand{color:var(--pen)}
-.final .katex,.final{font-weight:600}
+.final{margin-top:10px!important;padding-top:10px;border-top:1px solid var(--line);font-weight:600}
 .note{margin-top:8px!important;color:var(--ink2);font-size:16px}
-.stamp{position:absolute;right:0;top:12px;font-family:Caveat,cursive;font-weight:700;font-size:22px;color:var(--green);border:2px solid var(--green);border-radius:6px;padding:0 8px;transform:rotate(-6deg);opacity:0;pointer-events:none;line-height:1.3;background:var(--sheet)}
-.ex.done .stamp{opacity:1}
-.ex.done.p3 .stamp{color:var(--pen);border-color:var(--pen)}
-.ex.done.p0 .stamp{color:var(--red);border-color:var(--red)}
-.ex.done .q{padding-right:110px}
-.ex.pop .stamp{animation:press .35s ease-out}
-@keyframes press{0%{transform:rotate(-6deg) scale(1.6);opacity:0}100%{transform:rotate(-6deg) scale(1);opacity:1}}
 /* desene */
 .plot{margin:12px 0 4px}
-.plot svg{display:block;max-width:100%;height:auto;background:var(--sheet);border:1px solid var(--line);border-radius:3px}
+.plot svg{display:block;max-width:100%;height:auto;background:var(--sheet);border:1px solid var(--line)}
 .plot .g{stroke:var(--grid);stroke-width:1}
 .plot .ax{stroke:var(--ink3);stroke-width:1.2}
 .plot .tk{fill:var(--ink3);font-size:11px;font-family:"Source Sans 3",sans-serif}
@@ -170,28 +161,24 @@ footer{color:var(--ink2);font-size:15px}
 footer p{max-width:70ch}
 @media (max-width:600px){
   body{font-size:16px}
-  .sheet{padding:14px 14px 14px 46px}
-  .sheet::before{left:36px}
-  .ex-head{left:-46px;width:34px}
-  .nr{font-size:18px;white-space:normal;display:block;line-height:1.05}
+  .sheet{padding:14px 14px 14px 50px}
+  .sheet::before{left:40px}
+  .mg{right:calc(100% + 15px)}
+  .mn{font-size:20px}.mp{font-size:17px}
   .srow{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
   .squares{grid-column:1/-1;grid-row:2}
   .sq{width:20px;height:20px}
-  .total{display:none}
-  .ex.done .q{padding-right:0;padding-top:30px}
-  .stamp{top:10px;font-size:19px}
   .tt th,.tt td{padding:5px 6px}
+  .tool{padding:8px 10px}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-@media print{.top,.tools,.ans,.opts,.reset{display:none}.panel[hidden]{display:block!important}body{background:none}}
+@media print{.top,.tools,.ans,.opts,.reset,.jump{display:none}.panel[hidden]{display:block!important}body{background:none}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#start">Mate IX</a>
     <nav class="nav" aria-label="Secțiuni">
-      <a href="#formule">Formule</a><a href="#model-4">Modelul 4</a><a href="#model-6">Modelul 6</a><a href="#model-7">Modelul 7</a><a href="#capcane">Capcane</a>
+      <a href="#start">Punctaj</a><a href="#formule">Formule</a><a href="#subiectul-1">Subiectul I</a><a href="#subiectul-2">Subiectul al II-lea</a><a href="#capcane">Capcane</a>
     </nav>
     <span class="total"><b id="tot">0</b> / 270 p</span>
   </div>
@@ -199,11 +186,11 @@ footer p{max-width:70ch}
 <main>
 <section class="band hero" id="start">
   <div class="wrap">
-    <h1>Modelele 4, 6 și 7, rezolvate pas cu pas</h1>
-    <p>Evaluarea standardizată la matematică, clasa a IX-a, decembrie 2026: logică, progresii și geometrie analitică. Lucrează fiecare exercițiu pe hârtie, scrie răspunsul și apasă Verifică. Abia apoi deschide rezolvarea.</p>
+    <h1>Modelele 4, 6 și 7, exercițiu cu exercițiu</h1>
+    <p>Evaluarea standardizată la matematică, clasa a IX-a, decembrie 2026. Fiecare exercițiu apare de trei ori la rând, din modelele 4, 6 și 7, ca să exersezi aceeași metodă pe date diferite. Rezolvă pe hârtie, scrie răspunsul și apasă Verifică. Rezolvarea o deschizi la sfârșit.</p>
     <div class="sheet score">
       <h2>Foaia de punctaj</h2>
-      <p class="muted">Fiecare pătrățel e un exercițiu de 6 puncte. Atinge unul ca să sari la el.</p>
+      <p class="sr">Fiecare pătrățel e un exercițiu de 6 puncte și duce la el.</p>
       <!--SCORE-->
       <ul class="legend">
         <li><span class="sq full"></span> 6p, rezolvat singur</li>
@@ -218,7 +205,6 @@ footer p{max-width:70ch}
 <section class="band" id="formule">
   <div class="wrap">
     <h2>Formulele folosite</h2>
-    <p class="lead">Toate formulele din rezolvări, pe capitole. Sub fiecare vezi exercițiile în care apare.</p>
     <div class="sheet"><!--FORMULAS--></div>
   </div>
 </section>
@@ -228,7 +214,7 @@ footer p{max-width:70ch}
 <section class="band" id="capcane">
   <div class="wrap">
     <h2>Capcanele care se repetă</h2>
-    <p class="lead">Greșelile care apar în mai multe modele. Citește-le în ziua dinaintea evaluării.</p>
+    <p class="lead">Greșelile care apar în mai multe modele. Merită recitite în ziua dinaintea evaluării.</p>
     <div class="sheet"><!--TRAPS--></div>
   </div>
 </section>
@@ -344,11 +330,11 @@ function trapFor(c, vals) {
 
 function render(id) {
   const el = document.getElementById(id), r = S[id];
-  const p = earned(r);
-  el.classList.toggle('done', !!(r && r.ok));
-  el.classList.toggle('p3', p === 3);
-  el.classList.toggle('p0', !!(r && r.ok) && p === 0);
-  el.querySelector('.stamp').textContent = r && r.ok ? (p === 6 ? 'rezolvat, 6p' : p === 3 ? 'cu ajutor, 3p' : 'cu rezolvarea, 0p') : '';
+  const p = earned(r), ok = !!(r && r.ok);
+  el.classList.toggle('done', ok);
+  el.classList.toggle('p3', ok && p === 3);
+  el.classList.toggle('p0', ok && p === 0);
+  el.querySelector('.mp').textContent = ok ? `${p}p \u2713` : '6p';
 }
 function score() {
   let tot = 0;
@@ -372,7 +358,6 @@ function solve(id, el) {
   const p = earned(r);
   if (C[id].t === 'self') say(el, 'ok', `Notat: +${p}p. Compară demonstrația ta cu rezolvarea.`); else
   say(el, 'ok', p === 6 ? 'Corect! +6p.' : p === 3 ? 'Corect! +3p, pentru că ai folosit ajutor.' : 'Corect. Nu primești puncte, pentru că ai deschis rezolvarea; reia exercițiul altă dată fără ea.');
-  el.classList.add('pop');
 }
 function help(id, lvl) {
   const r = st(id);
@@ -465,7 +450,6 @@ reset.addEventListener('click', () => {
   if (Date.now() - armed > 4000) { armed = Date.now(); reset.textContent = 'Apasă din nou ca să ștergi tot'; setTimeout(() => (reset.textContent = 'Șterge progresul'), 4000); return; }
   S = {}; save(); armed = 0; reset.textContent = 'Șterge progresul';
   for (const el of document.querySelectorAll('.ex')) {
-    el.classList.remove('pop');
     el.querySelectorAll('input').forEach((x) => { x.value = ''; x.classList.remove('ok', 'bad'); });
     el.querySelectorAll('.opt, .self').forEach((o) => { o.disabled = false; o.classList.remove('right', 'wrong'); });
     el.querySelectorAll('.tool').forEach((b) => b.setAttribute('aria-expanded', 'false'));

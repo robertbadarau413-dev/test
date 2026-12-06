@@ -982,3 +982,22 @@ export const COMMON_TRAPS = [
     { t: t`Verifică ecuația unei drepte înlocuind punctele date. Durează 20 de secunde și prinde aproape orice greșeală de semn.`, refs: ['m4-2-3a', 'm6-1-6'] },
   ] },
 ];
+
+// Grupurile: același exercițiu din cele trei modele, unul după altul.
+export const GROUPS = {
+  'I.1': { t: 'Negarea unei propoziții', m: t`„Orice” devine „există”, „există” devine „oricare ar fi”, apoi negi doar proprietatea. Ce descrie obiectele (număr prim, număr real) rămâne la fel.` },
+  'I.2': { t: 'Valoarea de adevăr a unei propoziții compuse', m: t`Scrii valoarea fiecărei propoziții simple (1 sau 0), apoi calculezi din paranteză spre exterior, cu tabelul de adevăr.` },
+  'I.3': { t: 'Trei termeni consecutivi ai unei progresii', m: t`Aritmetică: $2b = a + c$. Geometrică: $b^2 = a \cdot c$. Rezolvi ecuația și verifici fiecare valoare în cei trei termeni.` },
+  'I.4': { t: 'Problemă din viața de zi cu zi', m: t`„De $k$ ori mai mult” sau „jumătate” înseamnă progresie geometrică. Apoi citești ce se cere: un termen, o sumă sau un număr de pași.` },
+  'I.5': { t: 'Mijlocul unui segment și distanța', m: t`Mijlocul: media coordonatelor. Distanța: $\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$.` },
+  'I.6': { t: 'Ecuația unei drepte', m: t`Afli panta (de la dreapta paralelă sau din două puncte), apoi scrii $y - y_0 = m(x - x_0)$ și verifici cu punctele date.` },
+  'II.1 a)': { t: 'Progresia aritmetică: rația și primul termen', m: t`Scrii termenii dați cu $a_1$ și $r$ ($a_n = a_1 + (n-1)r$) și rezolvi ecuațiile.` },
+  'II.1 b)': { t: 'Progresia aritmetică: suma primilor n termeni', m: t`$S_n = \dfrac{\left[2a_1 + (n-1)r\right] n}{2}$, cu $(n - 1)r$, nu $nr$.` },
+  'II.1 c)': { t: 'Progresia aritmetică: termenul general și suma, folosite mai departe', m: t`Scrii $a_n$ sau $S_n$ în funcție de $n$, apoi pui condiția din enunț. La „arătați” și „justificați” se cere calculul general.` },
+  'II.2 a)': { t: 'Progresia geometrică: rația', m: t`Scrii termenii cu $b_1$ și $q$ ($b_n = b_1 q^{n-1}$). Folosește condițiile de semn din enunț ca să elimini o soluție.` },
+  'II.2 b)': { t: 'Progresia geometrică: suma primilor n termeni', m: t`Când sunt puțini termeni, îi scrii și îi aduni; altfel $S_n = b_1 \dfrac{q^n - 1}{q - 1}$.` },
+  'II.2 c)': { t: 'Progresia geometrică: termenul general, folosit mai departe', m: t`Scrii $b_n$ ca putere și egalezi exponenții. Dacă apare o progresie aritmetică nouă, rația ei este o diferență.` },
+  'II.3 a)': { t: 'Mijlocul segmentului sau ecuația dreptei AB', m: t`Mijlocul: media coordonatelor. Dreapta $AB$: panta $m_{AB}$, apoi $y - y_A = m_{AB}(x - x_A)$.` },
+  'II.3 b)': { t: 'Parametrul a: distanțe egale sau puncte coliniare', m: t`$CA = CB$: egalezi pătratele distanțelor. Coliniare: egalezi pantele $m_{AB} = m_{AC}$.` },
+  'II.3 c)': { t: 'Parametrul a: drepte paralele', m: t`Panta lui $CM$, scrisă cu $a$, este egală cu panta dreptei date.` },
+};

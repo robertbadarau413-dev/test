@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import katex from 'katex';
-import { FORMULAS, MODELS, COMMON_TRAPS } from './content.mjs';
+import { FORMULAS, MODELS, COMMON_TRAPS, GROUPS } from './content.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const NM = path.join(DIR, 'node_modules');
@@ -93,13 +93,14 @@ function fig(spec) {
 const allItems = [];
 for (const M of MODELS) {
   for (const it of M.s1) allItems.push({ ...it, model: M.n, sub: 1, label: it.nr });
-  for (const g of M.s2) for (const it of g.parts) allItems.push({ ...it, model: M.n, sub: 2, label: `${g.nr} ${it.nr}` });
+  for (const g of M.s2) for (const it of g.parts) allItems.push({ ...it, model: M.n, sub: 2, label: `${g.nr} ${it.nr}`, ctx: g.intro });
 }
 const byId = Object.fromEntries(allItems.map((i) => [i.id, i]));
 const short = (id) => `M${byId[id].model} ${byId[id].label}`;
 const fUses = {};
 for (const it of allItems) for (const f of it.f) (fUses[f] ||= []).push(it.id);
 const fName = {};
+const fLabel = (id) => fName[id].charAt(0).toLowerCase() + fName[id].slice(1) + (id.startsWith('pa-') ? ' (progresie aritmetică)' : id.startsWith('pg-') ? ' (progresie geometrică)' : '');
 for (const g of FORMULAS) for (const f of g.items) fName[f.id] = f.n;
 for (const it of allItems) for (const f of it.f) if (!fName[f]) throw new Error(`Formulă necunoscută ${f} la ${it.id}`);
 for (const g of COMMON_TRAPS) for (const t of g.items) for (const r of t.refs) if (!byId[r]) throw new Error('Ref necunoscut ' + r);
@@ -119,7 +120,7 @@ const formulasHtml = FORMULAS.map((g) => `
       <h4>${esc(f.n)}</h4>
       ${f.tbl ? truthTable() : md(f.m)}
       <p>${md(f.w)}</p>
-      ${fUses[f.id] ? `<p class="uses">Folosită la: ${fUses[f.id].map((id) => `<a class="chip" href="#${id}">${short(id)}</a>`).join(' ')}</p>` : ''}
+      ${fUses[f.id] ? `<p class="uses">Folosită la ${fUses[f.id].map((id) => `<a href="#${id}">${short(id)}</a>`).join(', ')}.</p>` : ''}
     </div>`).join('')}
   </div>`).join('');
 
@@ -138,8 +139,9 @@ function checkHtml(it) {
 function itemHtml(it) {
   const id = it.id;
   return `
-  <article class="ex" id="${id}" data-model="${it.model}">
-    <div class="ex-head"><span class="nr">${esc(it.nr)}</span><span class="box" aria-label="punctaj">6p</span></div>
+  <article class="ex" id="${id}" data-model="${it.model}" aria-label="Modelul ${it.model}, ${esc(it.label)}">
+    <div class="mg"><span class="mn">M${it.model}</span><span class="mp">6p</span></div>
+    ${it.ctx ? `<p class="ctx">${md(it.ctx)}</p>` : ''}
     <div class="q">${md(it.q)}</div>
     ${checkHtml(it)}
     <p class="fb" aria-live="polite"></p>
@@ -148,39 +150,51 @@ function itemHtml(it) {
       <button type="button" class="tool" data-p="t" aria-expanded="false" aria-controls="${id}-t">Capcane</button>
       <button type="button" class="tool" data-p="s" aria-expanded="false" aria-controls="${id}-s">Rezolvarea</button>
     </div>
-    <div class="panel hint" id="${id}-h" hidden><p><span class="hand">Indiciu:</span> ${md(it.hint)}</p></div>
-    <div class="panel traps" id="${id}-t" hidden><p class="hand">Capcane</p><ul>${it.traps.map((x) => `<li>${md(x)}</li>`).join('')}</ul></div>
+    <div class="panel hint" id="${id}-h" hidden><p><b>Indiciu.</b> ${md(it.hint)}</p></div>
+    <div class="panel traps" id="${id}-t" hidden><p><b>Capcane</b></p><ul>${it.traps.map((x) => `<li>${md(x)}</li>`).join('')}</ul></div>
     <div class="panel sol" id="${id}-s" hidden>
       <ol class="steps">${it.steps.map((x) => `<li>${md(x)}</li>`).join('')}</ol>
       ${it.fig ? fig(it.fig) : ''}
-      <p class="final"><span class="hand">Răspuns:</span> ${md(it.ans)}</p>
+      <p class="final"><b>Răspuns:</b> ${md(it.ans)}</p>
       ${it.note ? `<p class="note">${md(it.note)}</p>` : ''}
-      <p class="uses">Formule: ${it.f.map((f) => `<a class="chip" href="#f-${f}">${esc(fName[f])}</a>`).join(' ')}</p>
+      <p class="uses">${it.f.length > 1 ? 'Formule folosite' : 'Formula folosită'}: ${it.f.map((f) => `<a href="#f-${f}">${esc(fLabel(f))}</a>`).join(', ')}.</p>
     </div>
-    <span class="stamp" aria-hidden="true"></span>
   </article>`;
 }
 
-const modelsHtml = MODELS.map((M) => `
-  <section class="band model" id="model-${M.n}">
+// exercițiile grupate pe poziție: I.1 din M4, M6, M7, apoi I.2 și tot așa
+const order = [];
+for (const it of allItems) if (!order.includes(it.label)) order.push(it.label);
+const gid = (k) => 'g-' + k.replace(/[ .)]+/g, '-').replace(/-$/, '');
+for (const k of order) if (!GROUPS[k]) throw new Error('Grup fără titlu ' + k);
+const subHtml = (sub, title, pts) => {
+  const keys = order.filter((k) => allItems.find((i) => i.label === k).sub === sub);
+  return `
+  <section class="band" id="subiectul-${sub}">
     <div class="wrap">
-      <h2>Modelul ${M.n}</h2>
-      <p class="lead">Toate subiectele sunt obligatorii; 10 puncte din oficiu; 120 de minute.</p>
-      <h3 class="sub">Subiectul I <span>36 de puncte</span></h3>
-      <div class="sheet">${M.s1.map(itemHtml).join('')}</div>
-      <h3 class="sub">Subiectul al II-lea <span>54 de puncte</span></h3>
-      ${M.s2.map((g) => `<div class="sheet"><p class="intro"><b>${g.nr}.</b> ${md(g.intro)}</p>${g.parts.map(itemHtml).join('')}</div>`).join('')}
+      <h2>${title} <span class="pts-h">${pts}</span></h2>
+      <nav class="jump" aria-label="Exercițiile din ${title}">${keys.map((k) => `<a href="#${gid(k)}">${k}</a>`).join('')}</nav>
+      ${keys.map((k) => `
+      <div class="sheet group" id="${gid(k)}">
+        <div class="ghead">
+          <h3><span class="gnr">${esc(k)}</span> ${esc(GROUPS[k].t)}</h3>
+          <p class="method"><b>Metoda.</b> ${md(GROUPS[k].m)}</p>
+        </div>
+        ${allItems.filter((i) => i.label === k).map(itemHtml).join('')}
+      </div>`).join('')}
     </div>
-  </section>`).join('');
+  </section>`;
+};
+const modelsHtml = subHtml(1, 'Subiectul I', '36 de puncte') + subHtml(2, 'Subiectul al II-lea', '54 de puncte');
 
 const trapsHtml = COMMON_TRAPS.map((g) => `
-  <div class="tgroup"><h3>${esc(g.g)}</h3><ul class="tlist">${g.items.map((t) => `<li><p>${md(t.t)}</p><p class="uses">${t.refs.map((r) => `<a class="chip" href="#${r}">${short(r)}</a>`).join(' ')}</p></li>`).join('')}</ul></div>`).join('');
+  <div class="tgroup"><h3>${esc(g.g)}</h3><ul class="tlist">${g.items.map((t) => `<li><p>${md(t.t)}</p><p class="uses">Apare la ${t.refs.map((r) => `<a href="#${r}">${short(r)}</a>`).join(', ')}.</p></li>`).join('')}</ul></div>`).join('');
 
 const scoreRows = MODELS.map((M) => {
   const ids = allItems.filter((i) => i.model === M.n);
   const cell = (i) => `<a class="sq" href="#${i.id}" data-id="${i.id}" title="${esc(short(i.id))}"><span class="sr">${esc(short(i.id))}</span></a>`;
   return `<div class="srow" data-model="${M.n}">
-    <a class="sname" href="#model-${M.n}">Modelul ${M.n}</a>
+    <span class="sname">Modelul ${M.n}</span>
     <div class="squares"><span class="grp">${ids.filter((i) => i.sub === 1).map(cell).join('')}</span><span class="grp">${ids.filter((i) => i.sub === 2).map(cell).join('')}</span></div>
     <div class="sval"><b class="pts">0</b> / 90 p<span class="nota">nota <b>1,00</b></span></div>
   </div>`;
