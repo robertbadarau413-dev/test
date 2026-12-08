@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecția de logică</title>
+<style>
+/* VOICE everyday: o lecție liniștită, scrisă ca de un profesor răbdător
+   IDEA caietul de matematică cu pătrățele; numărul pasului e scris de mână în margine
+   PICTURE întrerupătoarele p și q, care aprind valorile de adevăr; mașina de predicate, care înlocuiește x
+   COLOUR hârtie albăstruie, cerneală bleumarin, pix albastru, roșu de corectură, verde pentru adevărat
+   TYPE Source Sans 3 pentru text; Caveat doar pentru numerele pașilor din margine
+   LAYOUT o coloană de 760px: titlu și traseul celor 8 pași, apoi câte o foaie pentru fiecare pas */
+/*FONTS*/
+/*KATEX*/
+:root{color-scheme:light dark;
+--paper:light-dark(#eef3fa,#0e1626);--sheet:light-dark(#ffffff,#152036);--grid:light-dark(rgba(60,100,170,.13),rgba(140,170,230,.08));
+--line:light-dark(#d3dcea,#2a3956);--ink:light-dark(#1b2847,#e7edf9);--ink2:light-dark(#46567a,#b2bfd8);--ink3:light-dark(#5f6e8c,#8f9cb8);
+--pen:light-dark(#2448b8,#8fb1ff);--pen-ink:light-dark(#ffffff,#0e1626);--hl:light-dark(#fff1c9,rgba(255,214,120,.14));
+--red:light-dark(#c8323f,#ff8e98);--green:light-dark(#176b45,#72d8a3);--margin:light-dark(rgba(200,50,63,.42),rgba(255,142,152,.35));
+--soft:light-dark(#f3f6fb,#1a2741)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pen);text-underline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,44px) max(16px,4vw,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.hero p{margin:0 0 18px;max-width:62ch}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);padding:20px 22px 22px 72px;margin:0 0 22px}
+.sheet::before{content:"";position:absolute;left:56px;top:0;bottom:0;border-left:2px solid var(--margin)}
+.step-nr{position:absolute;right:calc(100% - 46px);top:14px;font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;font-size:34px;line-height:1;color:var(--red)}
+h2{font-size:clamp(26px,4vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 12px}
+h3{font-size:19px;margin:22px 0 6px}
+p{margin:0 0 12px}
+.goal{color:var(--ink2);margin-bottom:16px}
+.def{padding:12px 16px;background:var(--soft);border-left:0;margin:0 0 14px}
+.def p:last-child{margin:0}
+.trap{padding:10px 14px;border:1.5px dashed var(--red);margin:14px 0}
+.trap b{color:var(--red)}
+.trap p:last-child{margin:0}
+.katex{font-size:1.08em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 2px;margin:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin:8px 0 14px;width:100%}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+td.c,th.c{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v1{color:var(--green);font-weight:700}
+.v0{color:var(--red);font-weight:700}
+/* traseul */
+.map{list-style:none;margin:0;padding:0;counter-reset:s}
+.map li{counter-increment:s;border-top:1px solid var(--line)}
+.map li:first-child{border-top:0}
+.map a{display:flex;gap:12px;align-items:baseline;padding:9px 0;text-decoration:none;color:var(--ink)}
+.map a::before{content:counter(s);font-family:Caveat,cursive;font-weight:700;font-size:24px;color:var(--red);width:1.1em;text-align:right;line-height:1}
+.map a:hover span{color:var(--pen);text-decoration:underline}
+.map .min{margin-left:auto;color:var(--ink3);font-size:15px;white-space:nowrap}
+.map li.done .min{color:var(--green);font-weight:600}
+.map li.done .min::after{content:" \2713"}
+/* întrebări */
+.qz{margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+.qq{margin:0 0 10px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops.col{display:grid}
+button{font:inherit;cursor:pointer}
+.op{min-height:44px;padding:8px 16px;text-align:left;border:1.5px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink);line-height:1.45}
+.op:hover:not(:disabled){border-color:var(--pen)}
+.op.right{border-color:var(--green);color:var(--green);font-weight:600}
+.op.wrong{border-color:var(--red);color:var(--ink3);text-decoration:line-through;text-decoration-color:var(--red)}
+.op:disabled{cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.fb{margin:8px 0 0}
+.fb:empty{display:none}
+.fb.ok{color:var(--green);font-weight:600}
+.fb.no{color:var(--red)}
+.why{margin:6px 0 0;color:var(--ink2)}
+/* sortare */
+.sort{list-style:none;margin:8px 0 0;padding:0}
+.sort li{padding:12px 0;border-top:1px dashed var(--line)}
+.sort .qz{margin:0;padding:0;border:0}
+.sort .qq{font-weight:600}
+/* mașina de predicate */
+.machine{background:var(--soft);padding:14px 16px;margin:12px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{min-height:44px;padding:8px 12px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:transparent;color:var(--ink2);font-weight:600}
+.tab[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--pen)}
+.xs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+.x{min-height:44px;border:1.5px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.x.t{border-color:var(--green);color:var(--green)}
+.x.f{border-color:var(--red);color:var(--red)}
+.out{font-size:19px;margin:0 0 6px;min-height:1.6em}
+.out b{font-weight:600}
+.set{color:var(--ink2);margin:0}
+/* întrerupătoare */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0}
+.sw{min-height:64px;padding:10px 14px;text-align:left;border:2px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+.sw b{display:block;font-size:15px;color:var(--ink2);font-weight:600}
+.sw .st{font-weight:700;font-size:18px}
+.sw[aria-pressed=true]{border-color:var(--green)}
+.sw[aria-pressed=true] .st{color:var(--green)}
+.sw[aria-pressed=false] .st{color:var(--red)}
+.live td:nth-child(2){width:3.2em}
+.live td:last-child{color:var(--ink2)}
+.ex{background:var(--soft);padding:12px 16px;margin:12px 0}
+.ex ol{margin:6px 0 0;padding-left:22px}
+.ex li{padding:2px 0}
+.result{padding:14px 16px;border:2px solid var(--pen);margin-top:16px}
+.result:empty{display:none}
+.summary td:first-child{white-space:nowrap}
+footer{color:var(--ink2);font-size:15px;padding:0 max(16px,4vw) 40px;max-width:760px;margin:0 auto}
+.reset{min-height:44px;padding:8px 16px;border:1.5px solid var(--pen);border-radius:3px;background:transparent;color:var(--pen);font-weight:600}
+@media (max-width:600px){
+  body{font-size:16px}
+  .sheet{padding:16px 14px 18px 50px}
+  .sheet::before{left:40px}
+  .step-nr{right:calc(100% - 34px);font-size:28px}
+  .xs{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .board{grid-template-columns:minmax(0,1fr)}
+  th,td{padding:6px 6px;font-size:15px}
+}
+@media print{.qz .ops,.reset{display:none}.why[hidden]{display:block!important}body{background:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="hero" id="start">
+  <h1>Propoziții, predicate și negații</h1>
+  <p>Lecția de logică din clasa a IX-a, în opt pași scurți. Fiecare pas are o explicație, exemple și o întrebare de verificare. Ia-i în ordine: fiecare se sprijină pe cel dinainte. Durează cam 40 de minute.</p>
+  <div class="sheet">
+    <ol class="map">
+      <li data-s="1"><a href="#s1"><span>Propoziția și valoarea ei de adevăr</span><em class="min">5 min</em></a></li>
+      <li data-s="2"><a href="#s2"><span>Predicatul: enunțul cu x</span><em class="min">5 min</em></a></li>
+      <li data-s="3"><a href="#s3"><span>Negația</span><em class="min">5 min</em></a></li>
+      <li data-s="4"><a href="#s4"><span>Și, sau, dacă… atunci, dacă și numai dacă</span><em class="min">8 min</em></a></li>
+      <li data-s="5"><a href="#s5"><span>Cum calculezi o propoziție compusă</span><em class="min">5 min</em></a></li>
+      <li data-s="6"><a href="#s6"><span>Cuantificatorii: „orice” și „există”</span><em class="min">5 min</em></a></li>
+      <li data-s="7"><a href="#s7"><span>Negarea propozițiilor cu „orice” și „există”</span><em class="min">5 min</em></a></li>
+      <li data-s="8"><a href="#s8"><span>Testul final și fișa de reținut</span><em class="min">5 min</em></a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="sheet" id="s1">
+  <span class="step-nr" aria-hidden="true">1</span>
+  <h2>Propoziția și valoarea ei de adevăr</h2>
+  <p class="goal">La final: știi să recunoști o propoziție și să spui dacă e adevărată sau falsă.</p>
+  <div class="def">
+    <p><b>Propoziția</b> (în logică) este un enunț despre care putem spune sigur că este <b>adevărat</b> sau <b>fals</b>. Nu poate fi și una, și alta, și nu poate fi „depinde”.</p>
+  </div>
+  <p>Fiecare propoziție are o <b>valoare de adevăr</b>: 1 dacă e adevărată, 0 dacă e falsă. Pentru o propoziție $p$ scriem $v(p) = 1$ sau $v(p) = 0$. Unii profesori scriu A și F în loc de 1 și 0.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Enunțul</th><th>Ce este</th></tr></thead>
+    <tbody>
+      <tr><td>$2 + 3 = 5$</td><td>propoziție adevărată, $v = 1$</td></tr>
+      <tr><td>„București este capitala României.”</td><td>propoziție adevărată, $v = 1$</td></tr>
+      <tr><td>$5 > 7$</td><td>propoziție falsă, $v = 0$</td></tr>
+      <tr><td>$-3 \in \mathbb{N}$</td><td>propoziție falsă: $\mathbb{N} = \{0, 1, 2, \ldots\}$ nu are numere negative</td></tr>
+      <tr><td>„Închide fereastra!”</td><td>nu e propoziție: e o rugăminte, nu poate fi adevărată sau falsă</td></tr>
+      <tr><td>„Cât e ceasul?”</td><td>nu e propoziție: e o întrebare</td></tr>
+      <tr><td>$x + 2 = 5$</td><td>nu e propoziție: depinde cât e $x$ (e un predicat, pasul 2)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="trap"><p><b>Atenție.</b> O propoziție falsă tot propoziție este. „$5 > 7$” e o propoziție, doar că e falsă.</p></div>
+
+  <h3>Exersează: ce este fiecare enunț?</h3>
+  <ul class="sort">
+    <li><div class="qz"><p class="qq">$7$ este număr prim.</p><div class="ops"><button class="op" data-ok="1">Propoziție adevărată</button><button class="op" data-m="7 se împarte doar la 1 și la 7, deci e prim.">Propoziție falsă</button><button class="op" data-m="Putem spune sigur dacă e adevărat sau fals, deci e propoziție.">Nu e propoziție</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>7 se împarte doar la 1 și la el însuși.</p></div></li>
+    <li><div class="qz"><p class="qq">$2^3 = 6$</p><div class="ops"><button class="op" data-m="Calculează: 2 · 2 · 2 = 8.">Propoziție adevărată</button><button class="op" data-ok="1">Propoziție falsă</button><button class="op" data-m="Putem spune sigur că e fals, deci e propoziție.">Nu e propoziție</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>$2^3 = 2 \cdot 2 \cdot 2 = 8 \neq 6$. Capcana: $2^3$ nu înseamnă $2 \cdot 3$.</p></div></li>
+    <li><div class="qz"><p class="qq">Rezolvă exercițiul 3.</p><div class="ops"><button class="op" data-m="E o cerință. Nu poate fi adevărată sau falsă.">Propoziție adevărată</button><button class="op" data-m="E o cerință. Nu poate fi adevărată sau falsă.">Propoziție falsă</button><button class="op" data-ok="1">Nu e propoziție</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>Cerințele, întrebările și exclamațiile nu sunt propoziții în logică.</p></div></li>
+    <li><div class="qz"><p class="qq">$x > 4$</p><div class="ops"><button class="op" data-m="Pentru x = 1 ar fi falsă. Depinde de x.">Propoziție adevărată</button><button class="op" data-m="Pentru x = 9 ar fi adevărată. Depinde de x.">Propoziție falsă</button><button class="op" data-ok="1">Nu e propoziție</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>Valoarea depinde de $x$. Un astfel de enunț se numește predicat.</p></div></li>
+    <li><div class="qz"><p class="qq">$\dfrac{1}{2} \in \mathbb{Q}$</p><div class="ops"><button class="op" data-ok="1">Propoziție adevărată</button><button class="op" data-m="ℚ e mulțimea fracțiilor, iar 1/2 e o fracție.">Propoziție falsă</button><button class="op" data-m="Putem spune sigur dacă e adevărat, deci e propoziție.">Nu e propoziție</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>$\mathbb{Q}$ conține toate fracțiile de numere întregi, deci și $\frac12$.</p></div></li>
+  </ul>
+  <div class="qz" data-step="1">
+    <p class="qq"><b>Verifică-te.</b> De ce „$x + 1 = 3$” nu este propoziție?</p>
+    <div class="ops col">
+      <button class="op" data-m="Și propozițiile false sunt propoziții. Problema e alta.">Pentru că este falsă.</button>
+      <button class="op" data-ok="1">Pentru că nu știm cât e $x$, deci nu putem spune dacă e adevărată sau falsă.</button>
+      <button class="op" data-m="Propozițiile pot conține numere și semne de egalitate.">Pentru că conține un semn de egalitate.</button>
+    </div>
+    <p class="fb" aria-live="polite"></p><p class="why" hidden>Pentru $x = 2$ e adevărată, pentru $x = 5$ e falsă. Valoarea depinde de $x$, deci e predicat.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sheet" id="s2">
+  <span class="step-nr" aria-hidden="true">2</span>
+  <h2>Predicatul: enunțul cu x</h2>
+  <p class="goal">La final: știi ce e un predicat și cum devine el propoziție.</p>
+  <div class="def">
+    <p><b>Predicatul</b> este un enunț care conține o variabilă (de obicei $x$) și care devine propoziție când înlocuiești variabila cu un număr. Îl notăm $p(x)$.</p>
+  </div>
+  <p>Exemplu: $p(x)$: „$x + 2 = 5$”, cu $x \in \mathbb{N}$.</p>
+  <p>$p(3)$: „$3 + 2 = 5$” este o propoziție adevărată. $\ p(1)$: „$1 + 2 = 5$” este o propoziție falsă.</p>
+  <p>Numerele pentru care predicatul devine adevărat formează <b>mulțimea de adevăr</b>. Aici ea este $\{3\}$.</p>
+
+  <h3>Încearcă: alege un predicat, apoi înlocuiește x</h3>
+  <div class="machine" id="machine">
+    <div class="tabs" role="group" aria-label="Alege predicatul">
+      <button class="tab" data-p="0" aria-pressed="true">$x + 2 = 5$</button>
+      <button class="tab" data-p="1" aria-pressed="false">$x > 3$</button>
+      <button class="tab" data-p="2" aria-pressed="false">$x$ este număr par</button>
+    </div>
+    <div class="xs" role="group" aria-label="Valoarea lui x"></div>
+    <p class="out" aria-live="polite">Apasă pe un număr ca să-l pui în locul lui x.</p>
+    <p class="set"></p>
+  </div>
+
+  <div class="qz" data-step="2">
+    <p class="qq"><b>Verifică-te.</b> $p(x)$: „$x^2 = 9$”, cu $x \in \mathbb{Z}$. Pentru ce valori ale lui $x$ devine $p(x)$ o propoziție adevărată?</p>
+    <div class="ops">
+      <button class="op" data-m="Și (−3)² = 9. Nu uita numărul negativ.">$x = 3$</button>
+      <button class="op" data-ok="1">$x = 3$ și $x = -3$</button>
+      <button class="op" data-m="9² = 81, nu 9.">$x = 9$</button>
+    </div>
+    <p class="fb" aria-live="polite"></p><p class="why" hidden>$3^2 = 9$ și $(-3)^2 = 9$. Mulțimea de adevăr este $\{-3, 3\}$.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="sheet" id="s3">
+  <span class="step-nr" aria-hidden="true">3</span>
+  <h2>Negația</h2>
+  <p class="goal">La final: știi să scrii negația unei propoziții și ce valoare are.</p>
+  <div class="def">
+    <p><b>Negația</b> propoziției $p$ este propoziția care spune contrariul. Se notează $\rceil p$ și se citește „non $p$”. Unii profesori o scriu $\overline{p}$.</p>
+  </div>
+  <p>Negația are mereu <b>valoarea opusă</b>: dacă $p$ e adevărată, $\rceil p$ e falsă, și invers.</p>
+  <div class="scroll"><table style="width:auto">
+    <thead><tr><th class="c">$p$</th><th class="c">$\rceil p$</th></tr></thead>
+    <tbody><tr><td class="c v1">1</td><td class="c v0">0</td></tr><tr><td class="c v0">0</td><td class="c v1">1</td></tr></tbody>
+  </table></div>
+  <p>În cuvinte, adaugi „nu” sau „nu este adevărat că”: „Plouă” devine „Nu plouă”. La simboluri, fiecare semn are perechea lui:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>În propoziție</th><th>În negație</th><th>Exemplu</th></tr></thead>
+    <tbody>
+      <tr><td class="c">$=$</td><td class="c">$\neq$</td><td>$2 + 2 = 4$ devine $2 + 2 \neq 4$</td></tr>
+      <tr><td class="c">$>$</td><td class="c">$\leq$</td><td>$x > 3$ devine $x \leq 3$</td></tr>
+      <tr><td class="c">$<$</td><td class="c">$\geq$</td><td>$x < 7$ devine $x \geq 7$</td></tr>
+      <tr><td class="c">$\in$</td><td class="c">$\notin$</td><td>$-3 \in \mathbb{N}$ devine $-3 \notin \mathbb{N}$</td></tr>
+      <tr><td class="c">este par</td><td class="c">este impar</td><td>pentru numere întregi: „6 este par” devine „6 este impar”</td></tr>
+    </tbody>
+  </table></div>
+  <div class="trap"><p><b>Capcană.</b> Negația lui „$x > 3$” este „$x \leq 3$”, nu „$x < 3$”. Dacă scrii $x < 3$, uiți cazul $x = 3$.</p></div>
+
+  <div class="qz" data-step="3">
+    <p class="qq"><b>Verifică-te.</b> Care este negația propoziției „$5 \geq 2$”?</p>
+    <div class="ops">
+      <button class="op" data-m="Ai uitat cazul egal: contrariul lui ≥ este <.">$5 \leq 2$</button>
+      <button class="op" data-ok="1">$5 < 2$</button>
+      <button class="op" data-m="Negația nu schimbă numerele.">$2 \geq 5$</button>
+    </div>
+    <p class="fb" aria-live="polite"></p><p class="why" hidden>Contrariul lui „mai mare sau egal” este „strict mai mic”. Propoziția $5 \geq 2$ e adevărată, deci negația ei, $5 < 2$, e falsă.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="sheet" id="s4">
+  <span class="step-nr" aria-hidden="true">4</span>
+  <h2>Și, sau, dacă… atunci, dacă și numai dacă</h2>
+  <p class="goal">La final: știi când e adevărată o propoziție formată din două propoziții legate.</p>
+  <p>Două propoziții $p$ și $q$ se pot lega prin <b>conectori</b>. Rezultatul e o propoziție compusă. Fiecare conector are o singură regulă de reținut:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Scriem</th><th>Citim</th><th>Regula</th></tr></thead>
+    <tbody>
+      <tr><td class="c">$p \wedge q$</td><td>$p$ și $q$</td><td>adevărată <b>doar</b> când amândouă sunt adevărate</td></tr>
+      <tr><td class="c">$p \vee q$</td><td>$p$ sau $q$</td><td>falsă <b>doar</b> când amândouă sunt false</td></tr>
+      <tr><td class="c">$p \to q$</td><td>dacă $p$, atunci $q$</td><td>falsă <b>doar</b> când $p$ e adevărată și $q$ e falsă</td></tr>
+      <tr><td class="c">$p \leftrightarrow q$</td><td>$p$ dacă și numai dacă $q$</td><td>adevărată când $p$ și $q$ au <b>aceeași</b> valoare</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Încearcă: apasă pe p și pe q ca să le schimbi valoarea</h3>
+  <p>Ia ca exemplu promisiunea unui părinte: „Dacă iei 10 la test, primești bicicleta.”</p>
+  <div class="board">
+    <button class="sw" id="swp" aria-pressed="true"><b>$p$: Iau 10 la test.</b><span class="st">adevărată (1)</span></button>
+    <button class="sw" id="swq" aria-pressed="false"><b>$q$: Primesc bicicleta.</b><span class="st">falsă (0)</span></button>
+  </div>
+  <div class="scroll"><table class="live">
+    <thead><tr><th>Propoziția</th><th class="c">Valoare</th><th>De ce</th></tr></thead>
+    <tbody>
+      <tr data-k="np"><td>$\rceil p$</td><td class="c"></td><td></td></tr>
+      <tr data-k="and"><td>$p \wedge q$</td><td class="c"></td><td></td></tr>
+      <tr data-k="or"><td>$p \vee q$</td><td class="c"></td><td></td></tr>
+      <tr data-k="imp"><td>$p \to q$</td><td class="c"></td><td></td></tr>
+      <tr data-k="eq"><td>$p \leftrightarrow q$</td><td class="c"></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>Implicația pare ciudată la început. Gândește-te la promisiune: ea e încălcată <b>doar</b> dacă iei 10 și nu primești bicicleta. Dacă nu iei 10, părintele nu a mințit, orice ar face. De aceea, când $p$ e falsă, $p \to q$ e adevărată.</p>
+
+  <h3>Tabelul complet</h3>
+  <div class="scroll"><table>
+    <thead><tr><th class="c">$p$</th><th class="c">$q$</th><th class="c">$p \wedge q$</th><th class="c">$p \vee q$</th><th class="c">$p \to q$</th><th class="c">$p \leftrightarrow q$</th></tr></thead>
+    <tbody>
+      <tr><td class="c">1</td><td class="c">1</td><td class="c v1">1</td><td class="c v1">1</td><td class="c v1">1</td><td class="c v1">1</td></tr>
+      <tr><td class="c">1</td><td class="c">0</td><td class="c v0">0</td><td class="c v1">1</td><td class="c v0">0</td><td class="c v0">0</td></tr>
+      <tr><td class="c">0</td><td class="c">1</td><td class="c v0">0</td><td class="c v1">1</td><td class="c v1">1</td><td class="c v0">0</td></tr>
+      <tr><td class="c">0</td><td class="c">0</td><td class="c v0">0</td><td class="c v0">0</td><td class="c v1">1</td><td class="c v1">1</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Negația lui „și” și a lui „sau”</h3>
+  <p>Când negi „și”, el devine „sau”, și invers; fiecare parte se neagă:</p>
+  $$\rceil(p \wedge q) \iff \rceil p \vee \rceil q$$
+  $$\rceil(p \vee q) \iff \rceil p \wedge \rceil q$$
+  <p>Exemplu: „Nu e adevărat că am pix și caiet” înseamnă „Nu am pix sau nu am caiet” (îmi lipsește cel puțin unul).</p>
+
+  <div class="qz" data-step="4">
+    <p class="qq"><b>Verifică-te.</b> $p$ este falsă și $q$ este adevărată. Ce valoare are $p \to q$?</p>
+    <div class="ops">
+      <button class="op" data-ok="1">1 (adevărată)</button>
+      <button class="op" data-m="Implicația e falsă doar când p e adevărată și q e falsă. Aici p e falsă.">0 (falsă)</button>
+    </div>
+    <p class="fb" aria-live="polite"></p><p class="why" hidden>$0 \to 1 = 1$. O implicație cu ipoteza falsă este întotdeauna adevărată.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="sheet" id="s5">
+  <span class="step-nr" aria-hidden="true">5</span>
+  <h2>Cum calculezi o propoziție compusă</h2>
+  <p class="goal">La final: poți rezolva exercițiul „Stabiliți valoarea de adevăr a propoziției…” de la evaluare.</p>
+  <p>Mergi mereu în aceeași ordine, ca la calculul cu paranteze:</p>
+  <ol>
+    <li>Afli valoarea fiecărei propoziții simple ($p$, $q$).</li>
+    <li>Calculezi negațiile.</li>
+    <li>Calculezi ce e în paranteză.</li>
+    <li>Calculezi conectorul din afara parantezei.</li>
+  </ol>
+  <div class="ex">
+    <p><b>Exemplu rezolvat (Modelul 6, I.2).</b> $p$: „100 este pătrat perfect”, $q$: „$3 + 4 = 8$”. Valoarea lui $p \wedge (q \to \rceil p)$?</p>
+    <ol>
+      <li>$100 = 10^2$, deci $v(p) = 1$. $\ 3 + 4 = 7 \neq 8$, deci $v(q) = 0$.</li>
+      <li>$v(\rceil p) = 0$.</li>
+      <li>Paranteza: $v(q \to \rceil p) = 0 \to 0 = 1$.</li>
+      <li>$v\big(p \wedge (q \to \rceil p)\big) = 1 \wedge 1 = 1$. Propoziția este adevărată.</li>
+    </ol>
+  </div>
+  <div class="trap"><p><b>Sfat.</b> Scrie fiecare pas pe rând, cu $v(\ldots) = $. La evaluare se punctează pașii, nu doar răspunsul final.</p></div>
+
+  <div class="qz" data-step="5">
+    <p class="qq"><b>Verifică-te (Modelul 4, I.2).</b> $p$: „$2^3 = 8$”, $q$: „$5 > 7$”. Ce valoare are $(p \leftrightarrow q) \vee \rceil p$?</p>
+    <div class="ops">
+      <button class="op" data-m="p ↔ q: p = 1, q = 0, valori diferite, deci 0. Și ⌉p = 0. Iar 0 ∨ 0 = 0.">1 (adevărată)</button>
+      <button class="op" data-ok="1">0 (falsă)</button>
+    </div>
+    <p class="fb" aria-live="polite"></p><p class="why" hidden>$v(p) = 1$, $v(q) = 0$. $v(p \leftrightarrow q) = 0$ (valori diferite), $v(\rceil p) = 0$, iar $0 \vee 0 = 0$.</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sheet" id="s6">
+  <span class="step-nr" aria-hidden="true">6</span>
+  <h2>Cuantificatorii: „orice” și „există”</h2>
+  <p class="goal">La final: știi să decizi dacă o propoziție cu „orice” sau „există” e adevărată.</p>
+  <p>Un predicat $p(x)$ devine propoziție și altfel decât prin înlocuirea lui $x$: spunem pentru <b>câți</b> $x$ e adevărat.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Simbol</th><th>Se citește</th><th>E adevărată când</th></tr></thead>
+    <tbody>
+      <tr><td class="c">$\forall x,\ p(x)$</td><td>oricare ar fi $x$ (orice, toți, fiecare)</td><td>$p(x)$ e adevărat pentru <b>toți</b> $x$</td></tr>
+      <tr><td class="c">$\exists x,\ p(x)$</td><td>există $x$ (cel puțin unul)</td><td>$p(x)$ e adevărat pentru <b>cel puțin un</b> $x$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Cum verifici repede:</p>
+  <ul>
+    <li>„Orice” e <b>falsă</b> dacă găsești un singur exemplu care nu merge (un <b>contraexemplu</b>).</li>
+    <li>„Există” e <b>adevărată</b> dacă găsești un singur exemplu care merge.</li>
+  </ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Propoziția</th><th>Valoarea și de ce</th></tr></thead>
+    <tbody>
+      <tr><td>$\forall x \in \mathbb{N},\ x + 1 > x$</td><td><span class="v1">adevărată</span>: orice număr crește când îi adaugi 1</td></tr>
+      <tr><td>$\forall x \in \mathbb{N},\ x$ este par</td><td><span class="v0">falsă</span>: contraexemplu $x = 1$</td></tr>
+      <tr><td>$\exists x \in \mathbb{N},\ x + 2 = 5$</td><td><span class="v1">adevărată</span>: exemplu $x = 3$</td></tr>
+      <tr><td>$\exists x \in \mathbb{R},\ x^2 = -4$</td><td><span class="v0">falsă</span>: un pătrat nu poate fi negativ</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="qz" data-step="6">
+    <p class="qq"><b>Verifică-te (Modelul 7).</b> Propoziția „Orice număr prim este impar” este:</p>
+    <div class="ops">
+      <button class="op" data-m="Caută un număr prim par. Te gândești la 2?">adevărată</button>
+      <button class="op" data-ok="1">falsă</button>
+    </div>
+    <p class="fb" aria-live="polite"></p><p class="why" hidden>Contraexemplu: $2$ este prim și par. Un singur contraexemplu face propoziția cu „orice” falsă.</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="sheet" id="s7">
+  <span class="step-nr" aria-hidden="true">7</span>
+  <h2>Negarea propozițiilor cu „orice” și „există”</h2>
+  <p class="goal">La final: rezolvi exercițiul „Negați propoziția…”, care apare la fiecare model.</p>
+  <p>Regula, în simboluri:</p>
+  $$\rceil(\forall x,\ p(x)) \iff \exists x,\ \rceil p(x)$$
+  $$\rceil(\exists x,\ p(x)) \iff \forall x,\ \rceil p(x)$$
+  <p>În cuvinte, trei pași:</p>
+  <ol>
+    <li><b>Schimbi cuantificatorul:</b> „orice” devine „există”, „există” devine „oricare ar fi”.</li>
+    <li><b>Păstrezi</b> ce descrie obiectele (număr natural, număr prim, număr real $x$).</li>
+    <li><b>Negi proprietatea:</b> „este” devine „nu este”, „$=$” devine „$\neq$”.</li>
+  </ol>
+  <div class="scroll"><table>
+    <thead><tr><th>Propoziția</th><th>Negația</th></tr></thead>
+    <tbody>
+      <tr><td>Orice număr natural divizibil cu 6 este divizibil cu 3.</td><td>Există un număr natural divizibil cu 6 care <b>nu</b> este divizibil cu 3.</td></tr>
+      <tr><td>Există un număr real $x$ astfel încât $x^2 = -4$.</td><td>Oricare ar fi numărul real $x$, $x^2 \neq -4$.</td></tr>
+      <tr><td>Orice număr prim este impar.</td><td>Există un număr prim care <b>nu</b> este impar.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="trap">
+    <p><b>Capcana cea mai des întâlnită.</b> Negația lui „Orice elev are telefon” <b>nu</b> este „Niciun elev nu are telefon”. Ca să arăți că „orice elev are telefon” e fals, ajunge <b>un</b> elev fără telefon. Deci negația este „Există un elev care nu are telefon”.</p>
+  </div>
+
+  <div class="qz" data-step="7">
+    <p class="qq"><b>Verifică-te.</b> Care este negația propoziției „Orice număr natural este mai mare decât 2”?</p>
+    <div class="ops col">
+      <button class="op" data-m="„Niciun” e mult mai mult decât negația. Ajunge un singur număr.">Niciun număr natural nu este mai mare decât 2.</button>
+      <button class="op" data-m="Ai negat proprietatea, dar ai păstrat „orice”.">Orice număr natural este mai mic decât 2.</button>
+      <button class="op" data-ok="1">Există un număr natural care nu este mai mare decât 2.</button>
+    </div>
+    <p class="fb" aria-live="polite"></p><p class="why" hidden>„Orice” devine „există”, iar „este mai mare decât 2” devine „nu este mai mare decât 2”. Negația e adevărată: de exemplu $x = 1$.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="sheet" id="s8">
+  <span class="step-nr" aria-hidden="true">8</span>
+  <h2>Testul final</h2>
+  <p class="goal">Opt întrebări din toată lecția. Contează răspunsul dat din prima.</p>
+  <div id="test">
+    <div class="qz" data-back="1"><p class="qq"><b>1.</b> Care dintre enunțuri este propoziție?</p><div class="ops"><button class="op" data-m="Depinde de x, deci e predicat.">$x - 1 = 4$</button><button class="op" data-m="E o cerință.">Deschide cartea.</button><button class="op" data-ok="1">$3 \cdot 4 = 12$</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>Doar despre $3 \cdot 4 = 12$ putem spune sigur că e adevărat.</p></div>
+    <div class="qz" data-back="2"><p class="qq"><b>2.</b> $p(x)$: „$2x - 1 = 5$”, $x \in \mathbb{N}$. Propoziția $p(3)$ este:</p><div class="ops"><button class="op" data-ok="1">adevărată</button><button class="op" data-m="Înlocuiește: 2 · 3 − 1 = 5.">falsă</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>$2 \cdot 3 - 1 = 6 - 1 = 5$.</p></div>
+    <div class="qz" data-back="3"><p class="qq"><b>3.</b> Negația lui „$x < 7$” este:</p><div class="ops"><button class="op" data-ok="1">$x \geq 7$</button><button class="op" data-m="Ai uitat cazul x = 7.">$x > 7$</button><button class="op" data-m="x ≤ 7 conține și numere mai mici decât 7, deci nu e contrariul.">$x \leq 7$</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>Contrariul lui „strict mai mic” este „mai mare sau egal”.</p></div>
+    <div class="qz" data-back="4"><p class="qq"><b>4.</b> $p$ este adevărată, $q$ este falsă. Ce valoare are $p \wedge q$?</p><div class="ops"><button class="op" data-m="„Și” cere ca ambele să fie adevărate.">1</button><button class="op" data-ok="1">0</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>$1 \wedge 0 = 0$: „și” e adevărată doar când ambele sunt adevărate.</p></div>
+    <div class="qz" data-back="4"><p class="qq"><b>5.</b> $p$ și $q$ sunt ambele false. Ce valoare are $p \to q$?</p><div class="ops"><button class="op" data-ok="1">1</button><button class="op" data-m="Implicația e falsă doar în cazul 1 → 0.">0</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>$0 \to 0 = 1$. Ipoteza e falsă, deci implicația e adevărată.</p></div>
+    <div class="qz" data-back="6"><p class="qq"><b>6.</b> Propoziția „$\exists x \in \mathbb{N},\ x + 5 = 2$” este:</p><div class="ops"><button class="op" data-m="Ar trebui x = −3, care nu e număr natural.">adevărată</button><button class="op" data-ok="1">falsă</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>Singura soluție ar fi $x = -3 \notin \mathbb{N}$, deci nu există un astfel de număr natural.</p></div>
+    <div class="qz" data-back="7"><p class="qq"><b>7.</b> Negația lui „Există un elev care are 10 la matematică” este:</p><div class="ops col"><button class="op" data-m="Ai păstrat „există”. Cuantificatorul se schimbă.">Există un elev care nu are 10 la matematică.</button><button class="op" data-ok="1">Oricare ar fi elevul, el nu are 10 la matematică.</button><button class="op" data-m="Ai schimbat cuantificatorul, dar n-ai negat proprietatea.">Orice elev are 10 la matematică.</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>„Există” devine „oricare ar fi”, iar „are 10” devine „nu are 10”. Pe scurt: niciun elev nu are 10.</p></div>
+    <div class="qz" data-back="5"><p class="qq"><b>8 (Modelul 7, I.2).</b> $p$: „$-3 \in \mathbb{N}$”, $q$: „$\frac12 \in \mathbb{Q}$”. Ce valoare are $(\rceil p \wedge q) \to p$?</p><div class="ops"><button class="op" data-m="Paranteza e 1 ∧ 1 = 1, iar p e 0. 1 → 0 = 0.">1</button><button class="op" data-ok="1">0</button></div><p class="fb" aria-live="polite"></p><p class="why" hidden>$v(p) = 0$, $v(q) = 1$, $v(\rceil p \wedge q) = 1 \wedge 1 = 1$, iar $1 \to 0 = 0$.</p></div>
+  </div>
+  <div class="result" id="result" aria-live="polite"></div>
+
+  <h2 style="margin-top:28px">Fișa de reținut</h2>
+  <div class="scroll"><table class="summary">
+    <tbody>
+      <tr><td>Propoziție</td><td>enunț sigur adevărat (1) sau fals (0)</td></tr>
+      <tr><td>Predicat $p(x)$</td><td>enunț cu $x$; devine propoziție când înlocuiești $x$</td></tr>
+      <tr><td>$\rceil p$</td><td>valoarea opusă; $=$ / $\neq$, $>$ / $\leq$, $<$ / $\geq$, $\in$ / $\notin$</td></tr>
+      <tr><td>$p \wedge q$</td><td>1 doar dacă ambele sunt 1</td></tr>
+      <tr><td>$p \vee q$</td><td>0 doar dacă ambele sunt 0</td></tr>
+      <tr><td>$p \to q$</td><td>0 doar pentru $1 \to 0$</td></tr>
+      <tr><td>$p \leftrightarrow q$</td><td>1 când au aceeași valoare</td></tr>
+      <tr><td>$\rceil(p \wedge q)$, $\rceil(p \vee q)$</td><td>$\rceil p \vee \rceil q$, respectiv $\rceil p \wedge \rceil q$</td></tr>
+      <tr><td>$\forall$ (orice)</td><td>falsă dacă există un contraexemplu</td></tr>
+      <tr><td>$\exists$ (există)</td><td>adevărată dacă găsești un exemplu</td></tr>
+      <tr><td>Negația cu cuantificatori</td><td>„orice” ↔ „există”, păstrezi obiectele, negi proprietatea; niciodată „niciun”</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+<footer>
+  <p id="saved">Pașii terminați și testul se păstrează doar în browserul acesta.</p>
+  <button type="button" class="reset" id="reset">Ia lecția de la capăt</button>
+</footer>
+<script>
+{
+const KEY = 'lectie-logica-ix-v1';
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { document.getElementById('saved').textContent = 'Progresul nu se poate salva aici: se pierde la închiderea paginii.'; }
+S.steps = S.steps || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const renderMap = () => document.querySelectorAll('.map li').forEach((li) => li.classList.toggle('done', !!S.steps[li.dataset.s]));
+
+// întrebările
+const quizzes = [...document.querySelectorAll('.qz')];
+function answer(q, ok, b) {
+  const fb = q.querySelector('.fb');
+  if (ok) {
+    q.classList.add('answered');
+    q.querySelectorAll('.op').forEach((o) => (o.disabled = true));
+    b.classList.add('right');
+    fb.className = 'fb ok'; fb.textContent = q.dataset.tries ? 'Corect, acum.' : 'Corect.';
+    q.querySelector('.why').hidden = false;
+  } else {
+    b.classList.add('wrong'); b.disabled = true;
+    q.dataset.tries = (+q.dataset.tries || 0) + 1;
+    fb.className = 'fb no'; fb.textContent = (b.dataset.m || 'Nu chiar.') + ' Mai încearcă.';
+  }
+}
+quizzes.forEach((q) => q.querySelectorAll('.op').forEach((b) => b.addEventListener('click', () => {
+  if (q.classList.contains('answered')) return;
+  const ok = b.dataset.ok === '1';
+  answer(q, ok, b);
+  if (ok && q.dataset.step) { S.steps[q.dataset.step] = 1; save(); renderMap(); }
+  if (q.closest('#test')) testResult();
+})));
+
+const titles = { 1: 'Propoziția', 2: 'Predicatul', 3: 'Negația', 4: 'Conectorii', 5: 'Propoziția compusă', 6: 'Cuantificatorii', 7: 'Negarea cuantificatorilor' };
+function testResult() {
+  const qs = [...document.querySelectorAll('#test .qz')];
+  if (!qs.every((q) => q.classList.contains('answered'))) return;
+  const first = qs.filter((q) => !q.dataset.tries).length;
+  const back = [...new Set(qs.filter((q) => q.dataset.tries).map((q) => q.dataset.back))];
+  const r = document.getElementById('result');
+  r.innerHTML = '';
+  const p = document.createElement('p');
+  p.style.margin = '0';
+  p.innerHTML = `<b>Ai răspuns corect din prima la ${first} din ${qs.length} întrebări.</b> ` +
+    (back.length ? 'Recitește: ' + back.map((n) => `<a href="#s${n}">pasul ${n} (${titles[n]})</a>`).join(', ') + '.' : 'Stăpânești lecția. Treci la exercițiile I.1 și I.2 din modele.');
+  r.appendChild(p);
+  S.steps[8] = 1; S.test = first; save(); renderMap();
+}
+
+// mașina de predicate
+const PRED = [
+  { f: (x) => x + 2 === 5, s: (x) => `${x} + 2 = 5` },
+  { f: (x) => x > 3, s: (x) => `${x} > 3` },
+  { f: (x) => x % 2 === 0, s: (x) => `${x} este număr par` },
+];
+const m = document.getElementById('machine');
+const xs = m.querySelector('.xs'), out = m.querySelector('.out'), set = m.querySelector('.set');
+let cur = 0;
+const tried = new Set();
+xs.innerHTML = [...Array(9).keys()].map((x) => `<button class="x" data-x="${x}" aria-label="x = ${x}">${x}</button>`).join('');
+function paintSet() {
+  const good = [...tried].filter((x) => PRED[cur].f(x)).sort((a, b) => a - b);
+  set.textContent = tried.size ? `Până acum, adevărată pentru: ${good.length ? good.join(', ') : 'niciun număr încercat'}.` + (tried.size === 9 ? ' Ai încercat toate numerele de la 0 la 8.' : '') : '';
+}
+xs.addEventListener('click', (e) => {
+  const b = e.target.closest('.x'); if (!b) return;
+  const x = +b.dataset.x, v = PRED[cur].f(x);
+  tried.add(x);
+  b.classList.remove('t', 'f'); b.classList.add(v ? 't' : 'f');
+  out.innerHTML = `p(${x}): „${PRED[cur].s(x)}”, propoziție <b class="${v ? 'v1' : 'v0'}">${v ? 'adevărată' : 'falsă'}</b>.`;
+  paintSet();
+});
+m.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+  cur = +t.dataset.p; tried.clear();
+  m.querySelectorAll('.tab').forEach((o) => o.setAttribute('aria-pressed', String(o === t)));
+  xs.querySelectorAll('.x').forEach((b) => b.classList.remove('t', 'f'));
+  out.textContent = 'Apasă pe un număr ca să-l pui în locul lui x.'; paintSet();
+}));
+
+// întrerupătoarele p și q
+const swp = document.getElementById('swp'), swq = document.getElementById('swq');
+let P = true, Q = false;
+const val = (v) => `<span class="${v ? 'v1' : 'v0'}">${v ? 1 : 0}</span>`;
+function board() {
+  for (const [el, v] of [[swp, P], [swq, Q]]) { el.setAttribute('aria-pressed', String(v)); el.querySelector('.st').textContent = v ? 'adevărată (1)' : 'falsă (0)'; }
+  const rows = {
+    np: [!P, P ? 'p e adevărată, deci negația e falsă' : 'p e falsă, deci negația e adevărată'],
+    and: [P && Q, P && Q ? 'amândouă sunt adevărate' : 'cel puțin una e falsă'],
+    or: [P || Q, P || Q ? 'cel puțin una e adevărată' : 'amândouă sunt false'],
+    imp: [!P || Q, P && !Q ? 'ai luat 10 și n-ai primit bicicleta: promisiunea e încălcată' : P ? 'ai luat 10 și ai primit bicicleta: promisiunea e respectată' : 'n-ai luat 10, deci promisiunea nu e încălcată'],
+    eq: [P === Q, P === Q ? 'au aceeași valoare' : 'au valori diferite'],
+  };
+  document.querySelectorAll('.live tr[data-k]').forEach((tr) => {
+    const [v, why] = rows[tr.dataset.k];
+    tr.children[1].innerHTML = val(v); tr.children[2].textContent = why;
+  });
+}
+swp.addEventListener('click', () => { P = !P; board(); });
+swq.addEventListener('click', () => { Q = !Q; board(); });
+board();
+renderMap();
+
+const reset = document.getElementById('reset');
+let armed = 0;
+reset.addEventListener('click', () => {
+  if (Date.now() - armed > 4000) { armed = Date.now(); reset.textContent = 'Apasă din nou ca să ștergi progresul'; setTimeout(() => (reset.textContent = 'Ia lecția de la capăt'), 4000); return; }
+  S = { steps: {} }; save(); armed = 0; reset.textContent = 'Ia lecția de la capăt';
+  quizzes.forEach((q) => {
+    q.classList.remove('answered'); delete q.dataset.tries;
+    q.querySelectorAll('.op').forEach((o) => { o.disabled = false; o.classList.remove('right', 'wrong'); });
+    const fb = q.querySelector('.fb'); fb.textContent = ''; fb.className = 'fb';
+    q.querySelector('.why').hidden = true;
+  });
+  document.getElementById('result').innerHTML = '';
+  renderMap(); location.hash = 'start';
+});
+}
+</script>
+</body>
+</html>
